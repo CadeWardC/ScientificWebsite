@@ -427,6 +427,12 @@
             box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25);
         }
 
+        .results .r-dot.r-place {
+            border-radius: 3px;
+            background: linear-gradient(145deg, #ffffff, #d9d6cb);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), inset 0 4px 0 rgba(0, 0, 0, 0.08);
+        }
+
         .results .r-main {
             flex: 1;
             min-width: 0;
@@ -3560,7 +3566,7 @@
 
         <div class="toolbar">
             <div class="search">
-                <input id="search" type="search" placeholder="Find a tube, grid, person or note…" autocomplete="off"
+                <input id="search" type="search" placeholder="Find a tube, box, rack, grid, person or note…" autocomplete="off"
                     aria-label="Search storage">
                 <div class="results" id="results" role="listbox"></div>
             </div>
@@ -4810,6 +4816,25 @@
         // ===== Search =====
         const searchInput = $('#search');
         const results = $('#results');
+        // a rack, box, puck or grid box as a search result: its display name and where it is
+        const PLACE_KINDS = ['rack', 'box', 'puck', 'gbox'];
+        function placeInfo(id, d) {
+            let m;
+            const n = counts.get(id) || 0;
+            const tubes = `${n} tube${n === 1 ? '' : 's'}`, grids = `${n} grid${n === 1 ? '' : 's'}`;
+            if ((m = id.match(RE_BOX))) {
+                const rl = label(rackId(m[1], m[2]));
+                return { name: d.label || 'Box ' + m[3], path: `Shelf ${m[1]} · ${rl ? esc(rl) : 'Rack ' + m[2]} · ${isFalcon(id) ? '50 mL Falcon box' : 'Box'} ${m[3]} · ${tubes}` };
+            }
+            if ((m = id.match(RE_RACK))) return { name: d.label || 'Rack ' + m[2], path: `Shelf ${m[1]} · Rack ${m[2]} · ${tubes}` };
+            if ((m = id.match(RE_GBOX))) {
+                const pl = label(puckId(m[1], m[2]));
+                return { name: d.label || 'Grid box ' + +m[3], path: `Dewar · ${pl ? esc(pl) : 'Puck ' + m[2]} · Grid box ${+m[3]} · ${grids}` };
+            }
+            if ((m = id.match(RE_PUCK))) return { name: d.label || 'Puck ' + m[2], path: `Dewar · Puck ${m[2]} · ${grids}` };
+            return null;
+        }
+
         function runSearch() {
             const q = searchInput.value.trim().toLowerCase();
             matchSet = new Set();
@@ -4820,9 +4845,17 @@
                 markSelection();
                 return;
             }
-            const hits = [];
+            const hits = [], places = [];
             for (const [id, d] of store.data) {
-                if (d.kind !== 'tube' && d.kind !== 'grid') continue;
+                if (d.kind !== 'tube' && d.kind !== 'grid') {
+                    // racks, boxes, pucks and grid boxes match on their own name or owner
+                    if (!PLACE_KINDS.includes(d.kind) || !placeInfo(id, d)) continue;
+                    if (![d.label, d.owner].join(' ').toLowerCase().includes(q)) continue;
+                    places.push([id, d]);
+                    matchSet.add(id);
+                    if (d.kind === 'box' || d.kind === 'gbox') matchSet.add(parentOf(id));
+                    continue;
+                }
                 const hay = [d.name, d.owner, d.by, d.type, d.conc, d.notes, d.gridType, d.conditions, label(parentOf(id)), store.get(parentOf(id))?.owner, label(parentOf(parentOf(id))), id].join(' ').toLowerCase();
                 if (!hay.includes(q)) continue;
                 hits.push([id, d]);
@@ -4831,10 +4864,18 @@
                 matchSet.add(parentOf(parentOf(id)));
             }
             hits.sort((a, b) => a[1].name.localeCompare(b[1].name));
-            results.innerHTML = hits.length
-                ? hits.slice(0, 40).map(([id, d]) => `<button data-go="${id}"><span class="r-dot" style="background:${d.kind === 'grid' ? STATUS[d.status || 'unscreened'].color : tubeColor(d)}"></span>
+            places.sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+            const placeRow = ([id, d]) => {
+                const p = placeInfo(id, d);
+                return `<button data-go="${id}"><span class="r-dot r-place"></span>
+                    <span class="r-main"><div class="r-name">${esc(p.name)}${d.owner ? ` <span style="font-weight:400;opacity:.6">· ${esc(d.owner)}</span>` : ''}</div><div class="r-path">${p.path}</div></span></button>`;
+            };
+            const total = places.length + hits.length;
+            const shownPlaces = places.slice(0, 40);
+            results.innerHTML = total
+                ? shownPlaces.map(placeRow).join('') + hits.slice(0, 40 - shownPlaces.length).map(([id, d]) => `<button data-go="${id}"><span class="r-dot" style="background:${d.kind === 'grid' ? STATUS[d.status || 'unscreened'].color : tubeColor(d)}"></span>
                     <span class="r-main"><div class="r-name">${esc(d.name)}${d.owner ? ` <span style="font-weight:400;opacity:.6">· ${esc(d.owner)}</span>` : ''}</div><div class="r-path">${pathText(id)}${d.by ? ' · by ' + esc(d.by) : ''}</div></span></button>`).join('')
-                + (hits.length > 40 ? `<div class="r-empty">${hits.length - 40} more… refine your search</div>` : '')
+                + (total > 40 ? `<div class="r-empty">${total - 40} more… refine your search</div>` : '')
                 : '<div class="r-empty">Nothing in the freezer matches that.</div>';
             results.classList.add('show');
             updateFront();
@@ -4877,6 +4918,18 @@
                 await setDewar(true);
                 await openViewer([{ type: 'puck', id: pid }, { type: 'gbox', id: gid }], cane.querySelector(`[data-puck="${pid}"]`));
                 openEditor(id, 'grid');
+            } else if (RE_BOX.test(id) || RE_RACK.test(id)) {
+                const rid = RE_BOX.test(id) ? parentOf(id) : id;
+                bringIntoView($('#unitFreezer'));
+                await setDoor(true);
+                selectedId = null;
+                await openViewer(rid === id ? [{ type: 'rack', id }] : [{ type: 'rack', id: rid }, { type: 'box', id }], interior.querySelector(`[data-rack="${rid}"]`));
+            } else if (RE_GBOX.test(id) || RE_PUCK.test(id)) {
+                const pid = RE_GBOX.test(id) ? parentOf(id) : id;
+                bringIntoView($('#unitDewar'));
+                await setDewar(true);
+                selectedId = null;
+                await openViewer(pid === id ? [{ type: 'puck', id }] : [{ type: 'puck', id: pid }, { type: 'gbox', id }], cane.querySelector(`[data-puck="${pid}"]`));
             }
         }
 
