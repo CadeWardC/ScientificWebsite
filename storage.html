@@ -2468,7 +2468,120 @@
             }
         }
 
+        /* Falcon box: three 50 mL tubes lying side by side, cap at the top, cone at the bottom */
+        .box-grid.falcon {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px 10px;
+        }
+
+        .well.fslot {
+            aspect-ratio: 1 / 2.9;
+            border-radius: 14px;
+        }
+
+        .well.fslot:hover {
+            transform: scale(1.04);
+        }
+
+        .well.fslot:not(.filled):hover::after {
+            font-size: 1.6rem;
+        }
+
+        .well.fslot.hit::before {
+            border-radius: 18px;
+        }
+
+        .ftube {
+            position: absolute;
+            inset: 4% 15%;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+        }
+
+        .ft-cap {
+            height: 13%;
+            border-radius: 5px;
+            background:
+                repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 5px),
+                linear-gradient(90deg, color-mix(in srgb, var(--cap) 62%, black), var(--cap) 28%, color-mix(in srgb, var(--cap) 55%, white) 48%, var(--cap) 70%, color-mix(in srgb, var(--cap) 58%, black));
+        }
+
+        .ft-body {
+            flex: 1;
+            margin: 0 7%;
+            clip-path: polygon(0 0, 100% 0, 100% 76%, 60% 100%, 40% 100%, 0 76%);
+            background:
+                repeating-linear-gradient(180deg, transparent 0 8.4%, rgba(40, 60, 80, 0.5) 8.4% 9.1%) left / 28% 78% no-repeat,
+                linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--cap) 42%, transparent) 38%),
+                linear-gradient(90deg, #b9cbd6, #eef5f9 30%, #ffffff 48%, #dbe7ee 70%, #a9bcc8);
+        }
+
+        .box-format {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            font-size: 0.82rem;
+            color: var(--panel-muted);
+        }
+
+        .seg {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid var(--panel-line);
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .seg button {
+            padding: 0.38rem 0.8rem;
+            border: 0;
+            border-radius: 7px;
+            background: none;
+            color: var(--panel-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .seg button:hover:not(:disabled):not(.on) {
+            color: var(--panel-text);
+        }
+
+        .seg button.on {
+            background: var(--muted-blue);
+            color: #fff;
+            cursor: default;
+        }
+
+        .seg button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .box-format-note {
+            margin-top: 0.4rem;
+            font-size: 0.74rem;
+            color: var(--panel-muted);
+            text-align: right;
+        }
+
+        .c-tag {
+            margin-left: 4px;
+            padding: 1px 5px;
+            border-radius: 5px;
+            border: 1px solid var(--panel-line);
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: var(--panel-muted);
+        }
+
         .well.saved .cap,
+        .well.saved .ftube,
         .slot.saved .grid-disc {
             animation: saved 0.5s cubic-bezier(.3, 1.8, .5, 1);
         }
@@ -3648,11 +3761,17 @@
         const RE_PUCK = /^S(\d+)-P(\d+)$/;
 
         const label = id => store.get(id)?.label;
+        // A rack box is the 9×9 cryobox unless its saved `format` is 'falcon': then it holds three
+        // 50 mL Falcon tubes lying side by side, at positions T1-T3 (row T is never used by the grid).
+        const FALCON_SLOTS = 3;
+        const isFalcon = bid => store.get(bid)?.format === 'falcon';
+        const boxCap = bid => isFalcon(bid) ? FALCON_SLOTS : BOX_CAP;
+        const tubePos = p => p[0] === 'T' ? 'Tube ' + p.slice(1) : p;
         function pathText(id) {
             let m;
             if ((m = id.match(RE_TUBE))) {
                 const bl = label(parentOf(id)), rl = label(rackId(m[1], m[2]));
-                return `Shelf ${m[1]} · ${rl ? esc(rl) : 'Rack ' + m[2]} · ${bl ? esc(bl) : 'Box ' + m[3]} · ${m[4]}${m[5]}`;
+                return `Shelf ${m[1]} · ${rl ? esc(rl) : 'Rack ' + m[2]} · ${bl ? esc(bl) : 'Box ' + m[3]} · ${tubePos(m[4] + m[5])}`;
             }
             if ((m = id.match(RE_GRID))) {
                 const pl = label(puckId(m[1], m[2]));
@@ -4203,10 +4322,11 @@
                     const id = `${rid}-D${d}`;
                     const n = counts.get(id) || 0;
                     const name = label(id);
-                    const has = n > 0 || !!name;
-                    cells += `<button class="rbox${has ? ' has' : ''}${matchSet.has(id) ? ' match' : ''}" data-id="${id}" data-act="box" style="--i:${i++}" aria-label="Box ${d}${name ? ', ' + esc(name) : ''}, ${n} tubes">
-                        <span class="rb-card"><span class="rb-name">${esc(name || 'Box ' + d)}</span><span class="rb-meta"><span class="rb-fill"><i style="width:${n / BOX_CAP * 100}%"></i></span><span class="rb-n">${n}</span></span></span></button>`;
-                    if (has) rows.push([d, `<li><button data-id="${id}" data-act="box"><span class="pos">#${d}</span><span class="c-name">${esc(name || 'Box ' + d)}</span><span class="c-owner">${n}/${BOX_CAP}</span></button></li>`]);
+                    const falcon = isFalcon(id), cap = boxCap(id);
+                    const has = n > 0 || !!name || falcon;
+                    cells += `<button class="rbox${has ? ' has' : ''}${matchSet.has(id) ? ' match' : ''}" data-id="${id}" data-act="box" style="--i:${i++}" aria-label="Box ${d}${name ? ', ' + esc(name) : ''}${falcon ? ', 50 mL Falcon box' : ''}, ${n} tubes">
+                        <span class="rb-card"><span class="rb-name">${esc(name || 'Box ' + d)}</span><span class="rb-meta"><span class="rb-fill"><i style="width:${Math.min(100, n / cap * 100)}%"></i></span><span class="rb-n">${falcon ? `${n}/${cap} · 50 mL` : n}</span></span></span></button>`;
+                    if (has) rows.push([d, `<li><button data-id="${id}" data-act="box"><span class="pos">#${d}</span><span class="c-name">${esc(name || 'Box ' + d)}${falcon ? ' <span class="c-tag">50 mL</span>' : ''}</span><span class="c-owner">${n}/${cap}</span></button></li>`]);
                 }
             }
             rows.sort((a, b) => a[0] - b[0]);
@@ -4220,24 +4340,59 @@
         }
 
         function boxHTML(bid, animate) {
-            let grid = '<span></span>';
-            for (let c = 1; c <= COLS; c++) grid += `<span class="lbl">${c}</span>`;
+            const falcon = isFalcon(bid);
             const rows = [];
-            let i = 0;
-            for (const r of ROWS) {
-                grid += `<span class="lbl">${r}</span>`;
-                for (let c = 1; c <= COLS; c++) {
-                    const id = `${bid}-${r}${c}`;
+            let grid = '', i = 0;
+            if (falcon) {
+                for (let t = 1; t <= FALCON_SLOTS; t++) grid += `<span class="lbl">${t}</span>`;
+                for (let t = 1; t <= FALCON_SLOTS; t++) {
+                    const id = `${bid}-T${t}`;
                     const d = store.get(id);
-                    if (d) rows.push(contentsRow(id, r + c, d, tubeColor(d)));
-                    grid += `<button class="well${d ? ' filled' : ''}" data-id="${id}" data-act="tube" style="--i:${i++}${d ? `;--cap:${tubeColor(d)}` : ''}" aria-label="${r}${c}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="cap"></span>' : ''}</button>`;
+                    if (d) rows.push(contentsRow(id, 'T' + t, d, tubeColor(d)));
+                    grid += `<button class="well fslot${d ? ' filled' : ''}" data-id="${id}" data-act="tube" style="--i:${t * 12}${d ? `;--cap:${tubeColor(d)}` : ''}" aria-label="Tube ${t}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="ftube"><i class="ft-cap"></i><i class="ft-body"></i></span>' : ''}</button>`;
+                }
+            } else {
+                grid = '<span></span>';
+                for (let c = 1; c <= COLS; c++) grid += `<span class="lbl">${c}</span>`;
+                for (const r of ROWS) {
+                    grid += `<span class="lbl">${r}</span>`;
+                    for (let c = 1; c <= COLS; c++) {
+                        const id = `${bid}-${r}${c}`;
+                        const d = store.get(id);
+                        if (d) rows.push(contentsRow(id, r + c, d, tubeColor(d)));
+                        grid += `<button class="well${d ? ' filled' : ''}" data-id="${id}" data-act="tube" style="--i:${i++}${d ? `;--cap:${tubeColor(d)}` : ''}" aria-label="${r}${c}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="cap"></span>' : ''}</button>`;
+                    }
                 }
             }
             const name = label(bid) || `Box ${bid.split('-D')[1]}`;
+            const cap = boxCap(bid);
+            // the type can only change while the box is empty, so no tube is ever left without a position
+            const locked = (counts.get(bid) || 0) > 0;
+            const opt = (fmt, text) => {
+                const on = (fmt === 'falcon') === falcon;
+                return `<button type="button" class="${on ? 'on' : ''}" data-act="format" data-id="${bid}" data-format="${fmt}" aria-pressed="${on}"${locked && !on ? ' disabled title="Empty this box before changing its type"' : ''}>${text}</button>`;
+            };
             return `<div class="layout${animate ? ' enter' : ''}">
-                <div class="cryobox"><div class="box-grid">${grid}</div><div class="lid">${esc(name)}</div></div>
-                <div class="contents"><h4><span>Contents</span><span>${rows.length}/${BOX_CAP}</span></h4>
-                ${rows.length ? `<ol>${rows.join('')}</ol>` : '<p class="empty-note">This box is empty. Click any position to add a tube.</p>'}</div></div>`;
+                <div><div class="cryobox"><div class="box-grid${falcon ? ' falcon' : ''}">${grid}</div><div class="lid">${esc(name)}</div></div>
+                <div class="box-format"><span>Box type</span><div class="seg" role="group" aria-label="Box type">${opt('grid', '9×9 grid')}${opt('falcon', '3 × 50 mL Falcon')}</div></div>
+                ${locked ? '<p class="box-format-note">Empty the box to change its type.</p>' : ''}</div>
+                <div class="contents"><h4><span>Contents</span><span>${rows.length}/${cap}</span></h4>
+                ${rows.length ? `<ol>${rows.join('')}</ol>` : `<p class="empty-note">This box is empty. Click any position to add a ${falcon ? '50 mL tube' : 'tube'}.</p>`}</div></div>`;
+        }
+
+        // switch an empty rack box between the 9×9 grid (the default, saved as no format) and the Falcon layout
+        function setBoxFormat(bid, fmt) {
+            const falcon = fmt === 'falcon';
+            if (falcon === isFalcon(bid)) return;
+            if ((counts.get(bid) || 0) > 0) return toast('Empty this box before changing its type', true);
+            closeEditor();
+            const { updatedAt, format: _old, ...rest } = store.get(bid) || {};
+            const next = { ...rest, kind: 'box', ...(falcon ? { format: 'falcon' } : {}) };
+            const keep = falcon || !!next.label;
+            if (keep) store.data.set(bid, next); else store.data.delete(bid);   // show it straight away; the saved copy follows
+            if (keep) store.set(bid, next); else store.remove(bid);
+            selectedId = null;
+            renderView(true, true);
         }
 
         // a grid box counts as present once it has been chosen, named, or holds a grid
@@ -4374,6 +4529,7 @@
             if (!el) return;
             const { act, id } = el.dataset;
             if (act === 'delbox') return deleteGridBox(id);
+            if (act === 'format') return setBoxFormat(id, el.dataset.format);
             if (act === 'gbox' && el.classList.contains('gbox') && !el.classList.contains('has')) { hideTip(); return openChooser(id); }
             if (act === 'gbox' || act === 'box') {
                 if (body.querySelector('.rbox.pulling')) return;
@@ -4427,7 +4583,7 @@
             const el = e.target.closest('.well, .slot');
             if (!el) return hideTip();
             const d = store.get(el.dataset.id);
-            const pos = el.classList.contains('well') ? el.dataset.id.split('-').pop() : 'Grid ' + el.dataset.id.split('-G')[1];
+            const pos = el.classList.contains('well') ? tubePos(el.dataset.id.split('-').pop()) : 'Grid ' + el.dataset.id.split('-G')[1];
             if (!d) {
                 tip.innerHTML = `<b>${pos}</b><span>Empty · click to add</span>`;
             } else {
