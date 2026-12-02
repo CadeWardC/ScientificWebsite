@@ -2563,6 +2563,31 @@
             cursor: not-allowed;
         }
 
+        .box-owner input {
+            flex: 1;
+            min-width: 0;
+            max-width: 16rem;
+            padding: 0.42rem 0.7rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9px;
+            color: var(--panel-text);
+            font-size: 0.86rem;
+            color-scheme: dark;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .box-owner input:focus {
+            outline: none;
+            border-color: var(--ice);
+            background: rgba(143, 211, 255, 0.06);
+        }
+
+        .rb-owner {
+            font-weight: 500;
+            opacity: 0.75;
+        }
+
         .box-format-note {
             margin-top: 0.4rem;
             font-size: 0.74rem;
@@ -4287,10 +4312,16 @@
                 : top.type === 'puck' ? `Puck ${top.id.split('-P')[1]} · click to name`
                     : `Grid box ${+top.id.split('-B')[1]} · click to name`;
             const scroll = body.scrollTop;
+            // a redraw (someone else's change arriving) must not wipe an owner that is being typed
+            const typing = document.activeElement?.dataset?.ownerFor === top.id ? document.activeElement : null;
             if (top.type === 'rack') body.innerHTML = rackHTML(top.id, animate);
-            else if (top.type === 'box') body.innerHTML = boxHTML(top.id, animate);
+            else if (top.type === 'box') { body.innerHTML = boxHTML(top.id, animate); fillOwners(); }
             else if (top.type === 'puck') body.innerHTML = puckHTML(top.id, animate);
             else body.innerHTML = gboxHTML(top.id, animate);
+            if (typing) {
+                const input = body.querySelector('[data-owner-for]');
+                if (input) { input.value = typing.value; input.focus({ preventScroll: true }); input.setSelectionRange(typing.selectionStart, typing.selectionEnd); }
+            }
             if (!animate) body.scrollTop = scroll;
             if (swap && !reduced) {
                 body.classList.remove('swap');
@@ -4323,10 +4354,11 @@
                     const n = counts.get(id) || 0;
                     const name = label(id);
                     const falcon = isFalcon(id), cap = boxCap(id);
-                    const has = n > 0 || !!name || falcon;
-                    cells += `<button class="rbox${has ? ' has' : ''}${matchSet.has(id) ? ' match' : ''}" data-id="${id}" data-act="box" style="--i:${i++}" aria-label="Box ${d}${name ? ', ' + esc(name) : ''}${falcon ? ', 50 mL Falcon box' : ''}, ${n} tubes">
-                        <span class="rb-card"><span class="rb-name">${esc(name || 'Box ' + d)}</span><span class="rb-meta"><span class="rb-fill"><i style="width:${Math.min(100, n / cap * 100)}%"></i></span><span class="rb-n">${falcon ? `${n}/${cap} · 50 mL` : n}</span></span></span></button>`;
-                    if (has) rows.push([d, `<li><button data-id="${id}" data-act="box"><span class="pos">#${d}</span><span class="c-name">${esc(name || 'Box ' + d)}${falcon ? ' <span class="c-tag">50 mL</span>' : ''}</span><span class="c-owner">${n}/${cap}</span></button></li>`]);
+                    const owner = store.get(id)?.owner;
+                    const has = n > 0 || !!name || falcon || !!owner;
+                    cells += `<button class="rbox${has ? ' has' : ''}${matchSet.has(id) ? ' match' : ''}" data-id="${id}" data-act="box" style="--i:${i++}"${owner ? ` title="${esc(name || 'Box ' + d)} · ${esc(owner)}"` : ''} aria-label="Box ${d}${name ? ', ' + esc(name) : ''}${owner ? ', owner ' + esc(owner) : ''}${falcon ? ', 50 mL Falcon box' : ''}, ${n} tubes">
+                        <span class="rb-card"><span class="rb-name">${esc(name || 'Box ' + d)}${owner ? `<span class="rb-owner"> · ${esc(owner)}</span>` : ''}</span><span class="rb-meta"><span class="rb-fill"><i style="width:${Math.min(100, n / cap * 100)}%"></i></span><span class="rb-n">${falcon ? `${n}/${cap} · 50 mL` : n}</span></span></span></button>`;
+                    if (has) rows.push([d, `<li><button data-id="${id}" data-act="box"><span class="pos">#${d}</span><span class="c-name">${esc(name || 'Box ' + d)}${falcon ? ' <span class="c-tag">50 mL</span>' : ''}</span><span class="c-owner">${owner ? esc(owner) + ' · ' : ''}${n}/${cap}</span></button></li>`]);
                 }
             }
             rows.sort((a, b) => a[0] - b[0]);
@@ -4375,7 +4407,8 @@
             return `<div class="layout${animate ? ' enter' : ''}">
                 <div><div class="cryobox"><div class="box-grid${falcon ? ' falcon' : ''}">${grid}</div><div class="lid">${esc(name)}</div></div>
                 <div class="box-format"><span>Box type</span><div class="seg" role="group" aria-label="Box type">${opt('grid', '9×9 grid')}${opt('falcon', '3 × 50 mL Falcon')}</div></div>
-                ${locked ? '<p class="box-format-note">Empty the box to change its type.</p>' : ''}</div>
+                ${locked ? '<p class="box-format-note">Empty the box to change its type.</p>' : ''}
+                <label class="box-format box-owner"><span>Owner</span><input type="text" data-owner-for="${bid}" list="owners" maxlength="40" value="${esc(store.get(bid)?.owner || '')}" placeholder="Who does this box belong to?" autocomplete="off"></label></div>
                 <div class="contents"><h4><span>Contents</span><span>${rows.length}/${cap}</span></h4>
                 ${rows.length ? `<ol>${rows.join('')}</ol>` : `<p class="empty-note">This box is empty. Click any position to add a ${falcon ? '50 mL tube' : 'tube'}.</p>`}</div></div>`;
         }
@@ -4388,12 +4421,37 @@
             closeEditor();
             const { updatedAt, format: _old, ...rest } = store.get(bid) || {};
             const next = { ...rest, kind: 'box', ...(falcon ? { format: 'falcon' } : {}) };
-            const keep = falcon || !!next.label;
+            const keep = falcon || !!next.label || !!next.owner;
             if (keep) store.data.set(bid, next); else store.data.delete(bid);   // show it straight away; the saved copy follows
             if (keep) store.set(bid, next); else store.remove(bid);
             selectedId = null;
             renderView(true, true);
         }
+
+        // ----- who a rack box belongs to -----
+        function fillOwners() {
+            const owners = new Set();
+            for (const v of store.data.values()) if (v.owner) owners.add(v.owner);
+            $('#owners').innerHTML = [...owners].sort().map(o => `<option value="${esc(o)}">`).join('');
+        }
+        function saveBoxOwner(bid, value) {
+            const v = value.trim();
+            const { updatedAt, owner: old, ...rest } = store.get(bid) || {};
+            if (v === (old || '')) return;
+            const next = { ...rest, kind: 'box', owner: v };
+            if (v || next.label || next.format) store.set(bid, next);
+            else store.remove(bid);
+            toast(v ? `Box owner set to “${v}”` : 'Box owner cleared');
+        }
+        body.addEventListener('change', e => {
+            const bid = e.target.dataset?.ownerFor;
+            if (bid) saveBoxOwner(bid, e.target.value);
+        });
+        body.addEventListener('keydown', e => {
+            if (!e.target.dataset?.ownerFor) return;
+            if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+            if (e.key === 'Escape') { e.stopPropagation(); e.target.value = store.get(e.target.dataset.ownerFor)?.owner || ''; e.target.blur(); }
+        });
 
         // a grid box counts as present once it has been chosen, named, or holds a grid
         function gboxInfo(gid) {
@@ -4655,9 +4713,7 @@
                 owner: userName,
                 ...(kind === 'tube' ? { color: '' } : { status: 'unscreened' })
             };
-            const owners = new Set();
-            for (const v of store.data.values()) if (v.owner) owners.add(v.owner);
-            $('#owners').innerHTML = [...owners].sort().map(o => `<option value="${esc(o)}">`).join('');
+            fillOwners();
 
             const pos = kind === 'tube' ? id.split('-').pop() : '#' + id.split('-G')[1];
             $('#edBadge').textContent = pos;
@@ -4767,7 +4823,7 @@
             const hits = [];
             for (const [id, d] of store.data) {
                 if (d.kind !== 'tube' && d.kind !== 'grid') continue;
-                const hay = [d.name, d.owner, d.by, d.type, d.conc, d.notes, d.gridType, d.conditions, label(parentOf(id)), label(parentOf(parentOf(id))), id].join(' ').toLowerCase();
+                const hay = [d.name, d.owner, d.by, d.type, d.conc, d.notes, d.gridType, d.conditions, label(parentOf(id)), store.get(parentOf(id))?.owner, label(parentOf(parentOf(id))), id].join(' ').toLowerCase();
                 if (!hay.includes(q)) continue;
                 hits.push([id, d]);
                 hitIds.add(id);
