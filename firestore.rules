@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Paste this into Firebase console -> Firestore Database -> Rules, then click Publish.
+// Anyone with the Storage page can read and edit freezer entries, but only
+// small documents of the kinds the page writes are accepted.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /freezer/{itemId} {
+      allow read: if true;
+      allow delete: if itemId.size() < 40;
+      allow create, update: if itemId.size() < 40
+        && request.resource.data.size() <= 15
+        && request.resource.data.kind in ['tube', 'grid', 'box', 'rack', 'puck', 'gbox'];
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,4725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧊</text></svg>">
+    <title>Storage · −80 °C Freezer &amp; LN₂ Dewar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-black: #0a0a0a;
+            --soft-black: #1a1a1a;
+            --pure-white: #ffffff;
+            --off-white: #f8f9fa;
+            --muted-blue: #4a90a4;
+            --light-blue: rgba(74, 144, 164, 0.1);
+            --border-color: rgba(74, 144, 164, 0.2);
+            --ice: #8fd3ff;
+            --panel: #141a21;
+            --panel-2: #1b232c;
+            --panel-line: rgba(143, 211, 255, 0.14);
+            --panel-text: #e6edf3;
+            --panel-muted: #93a1b0;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--primary-black);
+            background: linear-gradient(180deg, var(--pure-white) 0%, var(--off-white) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button,
+        a,
+        input,
+        select,
+        textarea {
+            touch-action: manipulation;
+            font: inherit;
+        }
+
+        :focus-visible {
+            outline: 3px solid rgba(74, 144, 164, 0.55);
+            outline-offset: 2px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ===== Header (shared with the other tool pages) ===== */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-black);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--primary-black);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--muted-blue);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--pure-white);
+            min-width: 180px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+            border-radius: 8px;
+            padding: 0.5rem 0;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .dropdown-content a {
+            padding: 12px 16px;
+            display: block;
+            text-align: left;
+        }
+
+        .dropdown-content a:hover {
+            background-color: var(--off-white);
+        }
+
+        .dropdown:hover .dropdown-content,
+        .dropdown.open .dropdown-content {
+            display: block;
+        }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 44px;
+            height: 40px;
+            padding: 0 10px;
+            background: var(--pure-white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .nav-toggle span {
+            display: block;
+            height: 2px;
+            width: 100%;
+            border-radius: 2px;
+            background: var(--primary-black);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .nav-toggle.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .nav-toggle.open span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .nav-toggle.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .mobile-nav {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            max-height: calc(100dvh - 80px);
+            overflow-y: auto;
+            background: var(--pure-white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+            padding: 0.5rem 0;
+        }
+
+        .mobile-nav.open {
+            display: block;
+        }
+
+        .mobile-nav a {
+            display: block;
+            padding: 0.85rem 1.5rem;
+            color: var(--primary-black);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .mobile-nav a:hover {
+            background: var(--light-blue);
+            color: var(--muted-blue);
+        }
+
+        .mobile-nav .mobile-nav-label {
+            padding: 0.6rem 1.5rem 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(10, 10, 10, 0.45);
+        }
+
+        /* ===== Page ===== */
+        .page {
+            padding-top: 6.5rem;
+            padding-bottom: 4rem;
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .page-head h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            line-height: 1.15;
+            background: linear-gradient(135deg, var(--primary-black), var(--muted-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-head p {
+            color: rgba(10, 10, 10, 0.6);
+            margin-top: 0.35rem;
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--pure-white);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: default;
+            white-space: nowrap;
+        }
+
+        .head-right {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--pure-white);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .user-pill:focus-within {
+            border-color: var(--muted-blue);
+            box-shadow: 0 0 0 4px var(--light-blue);
+        }
+
+        .user-pill input {
+            width: 9.5rem;
+            border: 0;
+            outline: 0;
+            background: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--primary-black);
+        }
+
+        .user-pill input::placeholder {
+            font-weight: 500;
+            color: rgba(10, 10, 10, 0.45);
+        }
+
+        /* nudge people who have not said who they are yet */
+        .user-pill.unset {
+            border-color: #e0a030;
+            animation: nudge 2.4s ease-in-out infinite;
+        }
+
+        @keyframes nudge {
+            50% {
+                box-shadow: 0 0 0 5px rgba(224, 160, 48, 0.18);
+            }
+        }
+
+        .sync-pill .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #9aa5b1;
+        }
+
+        .sync-pill[data-state="live"] .dot {
+            background: #2ea66f;
+            box-shadow: 0 0 0 0 rgba(46, 166, 111, 0.6);
+            animation: ping 2s infinite;
+        }
+
+        .sync-pill[data-state="local"] .dot,
+        .sync-pill[data-state="offline"] .dot {
+            background: #e0a030;
+        }
+
+        .sync-pill[data-state="error"] .dot {
+            background: #d64545;
+        }
+
+        @keyframes ping {
+            70% {
+                box-shadow: 0 0 0 8px rgba(46, 166, 111, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(46, 166, 111, 0);
+            }
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search {
+            position: relative;
+            flex: 1 1 280px;
+            max-width: 520px;
+        }
+
+        .search input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--pure-white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%234a90a4' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12.5 12.5L17 17'/%3E%3C/svg%3E") no-repeat 0.85rem center;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search input:focus {
+            outline: none;
+            border-color: var(--muted-blue);
+            box-shadow: 0 0 0 4px var(--light-blue);
+        }
+
+        .results {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: var(--pure-white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+            max-height: 360px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+            padding: 0.35rem;
+        }
+
+        .results.show {
+            display: block;
+            animation: dropIn 0.18s ease-out;
+        }
+
+        @keyframes dropIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+        }
+
+        .results button {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            gap: 0.7rem;
+            text-align: left;
+            padding: 0.55rem 0.7rem;
+            border: 0;
+            background: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .results button:hover,
+        .results button:focus-visible {
+            background: var(--light-blue);
+        }
+
+        .results .r-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex: none;
+            box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+        }
+
+        .results .r-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .results .r-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .results .r-path {
+            font-size: 0.8rem;
+            color: rgba(10, 10, 10, 0.55);
+        }
+
+        .results .r-empty {
+            padding: 0.8rem;
+            color: rgba(10, 10, 10, 0.55);
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 0.72rem 1.2rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--pure-white);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--primary-black);
+        }
+
+        .btn:hover {
+            border-color: var(--muted-blue);
+            color: var(--muted-blue);
+        }
+
+        .btn.primary {
+            background: var(--muted-blue);
+            color: var(--pure-white);
+            border-color: var(--muted-blue);
+            box-shadow: 0 4px 15px rgba(74, 144, 164, 0.3);
+        }
+
+        .btn.primary:hover {
+            transform: translateY(-1px);
+            color: var(--pure-white);
+            box-shadow: 0 8px 22px rgba(74, 144, 164, 0.4);
+        }
+
+        /* ===== Stage (the cold room) ===== */
+        .stage {
+            --frost-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .97 0 0 0 0 1 0 0 0 2.2 -.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+            position: relative;
+            margin-top: 1.75rem;
+            border-radius: 28px;
+            overflow: hidden;
+            isolation: isolate;
+            background:
+                radial-gradient(ellipse 40% 62% at 66% -6%, rgba(150, 205, 240, 0.22), transparent 72%),
+                radial-gradient(ellipse 30% 56% at 24% -6%, rgba(150, 205, 240, 0.17), transparent 72%),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 140px),
+                linear-gradient(180deg, #18222c 0%, #0f161d 60%, #090d12 100%);
+            box-shadow: 0 30px 60px rgba(15, 30, 45, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* floor */
+        .stage::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 10rem;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse 60% 100% at 50% 0%, rgba(143, 211, 255, 0.08), transparent 70%),
+                linear-gradient(180deg, #1d2833 0%, #0e141a 50%, #080b0f 100%);
+            border-top: 1px solid rgba(143, 211, 255, 0.16);
+            box-shadow: 0 -24px 60px rgba(143, 211, 255, 0.05);
+        }
+
+        .scene {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: clamp(2.5rem, 8vw, 7rem);
+            padding: 3.4rem clamp(8rem, 19vw, 15rem) 1.6rem 7rem;
+        }
+
+        .fog {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .unit {
+            position: relative;
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        .unit-freezer {
+            width: min(400px, 54vw);
+        }
+
+        .unit-dewar {
+            width: min(310px, 50vw);
+            order: -1;
+        }
+
+        .unit-cap {
+            height: 3.2rem;
+            margin-top: 2rem;
+            text-align: center;
+            color: var(--panel-text);
+            line-height: 1.35;
+        }
+
+        .unit-cap b {
+            display: block;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .unit-cap span {
+            font-size: 0.82rem;
+            color: var(--panel-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .freezer-wrap,
+        .dewar-wrap {
+            position: relative;
+            container-type: inline-size;
+        }
+
+        /* pool of light on the floor, brighter while the unit is open */
+        .freezer-wrap::before,
+        .dewar-wrap::before {
+            content: '';
+            position: absolute;
+            left: -30%;
+            right: -30%;
+            bottom: -34px;
+            height: 68px;
+            z-index: -2;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(160, 220, 255, 0.32), transparent 68%);
+            opacity: 0.35;
+            transition: opacity 1.2s ease;
+            pointer-events: none;
+        }
+
+        .unit.is-open .freezer-wrap::before,
+        .unit.is-open .dewar-wrap::before {
+            opacity: 1;
+        }
+
+        /* contact shadow */
+        .freezer-wrap::after,
+        .dewar-wrap::after {
+            content: '';
+            position: absolute;
+            left: -6%;
+            right: -6%;
+            bottom: -20px;
+            height: 30px;
+            z-index: -1;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(0, 0, 0, 0.75), transparent 70%);
+            pointer-events: none;
+        }
+
+        /* ===== −80 freezer ===== */
+        .freezer {
+            position: relative;
+        }
+
+        .cab-top {
+            height: 2cqw;
+            border-radius: 1.6cqw 1.6cqw 0 0;
+            background: linear-gradient(180deg, #eceeef, #cfd2d4);
+            border: 1px solid #b4b9bd;
+            border-bottom: 0;
+        }
+
+        .cab-body {
+            position: relative;
+            height: 122cqw;
+            background: linear-gradient(90deg, #a9aeb2, #d9dcde 14%, #d3d6d8 86%, #a3a8ac);
+            border-left: 1px solid #b4b9bd;
+            border-right: 1px solid #b4b9bd;
+            padding: 2.4cqw 3cqw;
+            perspective: 2600px;
+            perspective-origin: 70% 40%;
+        }
+
+        /* compressor bay under the door */
+        .cab-base {
+            position: relative;
+            height: 30cqw;
+            background:
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 4px),
+                linear-gradient(180deg, #d2d5d7, #bcc0c3);
+            border: 1px solid #b4b9bd;
+            border-top: 0.5cqw solid #9299a0;
+            border-radius: 0 0 1.2cqw 1.2cqw;
+            box-shadow: inset 0 0.4cqw 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .grille {
+            position: absolute;
+            right: 5cqw;
+            top: 5cqw;
+            width: 44cqw;
+            height: 20cqw;
+            background: radial-gradient(circle, #23292e 0 34%, transparent 39%) 0 0 / 2.75cqw 2.5cqw;
+        }
+
+        .underglow {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            bottom: -0.7cqw;
+            height: 0.7cqw;
+            border-radius: 1cqw;
+            background: #8dffbb;
+            box-shadow: 0 0 3cqw 1cqw rgba(110, 255, 170, 0.6), 0 2.5cqw 7cqw 2.5cqw rgba(110, 255, 170, 0.28);
+            animation: underglow 4s ease-in-out infinite;
+        }
+
+        @keyframes underglow {
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .caster {
+            position: absolute;
+            bottom: -3cqw;
+            width: 6cqw;
+            height: 2.4cqw;
+            border-radius: 0 0 1cqw 1cqw;
+            background: #23292e;
+        }
+
+        .caster.l {
+            left: 6%;
+        }
+
+        .caster.r {
+            right: 6%;
+        }
+
+        /* interior */
+        .interior {
+            position: relative;
+            height: 100%;
+            border-radius: 1.2cqw;
+            background:
+                linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 9%, transparent 91%, rgba(0, 0, 0, 0.5)),
+                linear-gradient(180deg, #2d3741, #151b21);
+            box-shadow: inset 0 0 0 0.6cqw #cfd6dc, inset 0 0 0 0.9cqw #2a3138, inset 0 0 5cqw rgba(0, 0, 0, 0.7);
+            padding: 1.8cqw 1.8cqw 1.2cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 1cqw;
+            overflow: hidden;
+        }
+
+        .frost {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            background:
+                var(--frost-tex),
+                radial-gradient(ellipse at 0% 0%, rgba(220, 240, 255, 0.5), transparent 32%),
+                radial-gradient(ellipse at 100% 0%, rgba(220, 240, 255, 0.4), transparent 30%),
+                radial-gradient(ellipse at 0% 100%, rgba(220, 240, 255, 0.45), transparent 27%),
+                radial-gradient(ellipse at 100% 100%, rgba(220, 240, 255, 0.4), transparent 27%);
+            -webkit-mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, transparent 80%, #000 100%);
+            mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, transparent 80%, #000 100%);
+            mix-blend-mode: screen;
+        }
+
+        .beam {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background:
+                radial-gradient(ellipse 75% 42% at 50% 0%, rgba(200, 235, 255, 0.3), transparent 72%),
+                linear-gradient(90deg, rgba(190, 230, 255, 0.16), transparent 14%, transparent 86%, rgba(190, 230, 255, 0.16));
+            mix-blend-mode: screen;
+            opacity: 0;
+        }
+
+        .lamp {
+            position: absolute;
+            left: 15%;
+            right: 15%;
+            top: 0;
+            height: 1cqw;
+            border-radius: 0 0 1cqw 1cqw;
+            background: #eaf6ff;
+            box-shadow: 0 0 6cqw 3cqw rgba(190, 230, 255, 0.3);
+            z-index: 2;
+            opacity: 0.15;
+        }
+
+        .led-strip {
+            position: absolute;
+            top: 4%;
+            bottom: 4%;
+            width: 0.5cqw;
+            border-radius: 1cqw;
+            background: #e6f6ff;
+            box-shadow: 0 0 2.4cqw 0.6cqw rgba(170, 225, 255, 0.55);
+            z-index: 2;
+            opacity: 0.1;
+        }
+
+        .led-strip.l {
+            left: 1.1cqw;
+        }
+
+        .led-strip.r {
+            right: 1.1cqw;
+        }
+
+        .freezer.open .lamp,
+        .freezer.open .led-strip,
+        .freezer.open .beam {
+            animation: lampOn 1s steps(1, end) 0.25s forwards;
+        }
+
+        @keyframes lampOn {
+            0% {
+                opacity: 0.15;
+            }
+
+            18% {
+                opacity: 1;
+            }
+
+            26% {
+                opacity: 0.3;
+            }
+
+            40% {
+                opacity: 1;
+            }
+
+            48% {
+                opacity: 0.55;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .shelf {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .shelf-tag {
+            position: absolute;
+            left: 1.4cqw;
+            top: 50%;
+            transform: translateY(-60%);
+            width: 3.6cqw;
+            height: 3.6cqw;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #0f1418;
+            color: var(--ice);
+            font-size: max(8px, 2cqw);
+            font-weight: 700;
+            border: 1px solid rgba(143, 211, 255, 0.45);
+            box-shadow: 0 0 1.2cqw rgba(143, 211, 255, 0.25);
+            z-index: 2;
+        }
+
+        .shelf-plate {
+            height: 1.3cqw;
+            border-radius: 0.4cqw;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 40%),
+                repeating-linear-gradient(90deg, #b5bdc4 0 0.35cqw, #4b545c 0.35cqw 1.3cqw);
+            box-shadow: 0 0.6cqw 1cqw rgba(0, 0, 0, 0.55);
+        }
+
+        .racks {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(var(--n), 1fr);
+            gap: 1.6cqw;
+            padding: 0.8cqw 1cqw 0 6cqw;
+        }
+
+        .rack {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1cqw;
+            border: 0;
+            border-radius: 0.5cqw;
+            background:
+                linear-gradient(112deg, transparent 20%, rgba(255, 255, 255, 0.75) 31%, transparent 42%, transparent 60%, rgba(255, 255, 255, 0.4) 68%, transparent 77%),
+                linear-gradient(90deg, #6f7981, #dfe4e8 14%, #aab3ba 45%, #e9edf0 70%, #89939b 92%, #5d676f);
+            box-shadow: 0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -0.3cqw 0.6cqw rgba(0, 0, 0, 0.25);
+            min-height: 0;
+            min-width: 0;
+            cursor: pointer;
+            color: #1d2329;
+            overflow: hidden;
+            transition: transform 0.28s cubic-bezier(.3, 1.5, .5, 1), filter 0.2s, box-shadow 0.28s;
+        }
+
+        .freezer.revealing .rack {
+            animation: rackIn 0.7s cubic-bezier(.2, .8, .2, 1) backwards;
+            animation-delay: calc(0.5s + var(--ri) * 35ms);
+        }
+
+        @keyframes rackIn {
+            from {
+                opacity: 0;
+                transform: translateY(1.4cqw) scale(0.96);
+                filter: brightness(0.3);
+            }
+        }
+
+        /* reflection that sweeps across a rack on hover */
+        .rack::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);
+            transform: translateX(-120%);
+            pointer-events: none;
+        }
+
+        .rack:hover::before {
+            transform: translateX(120%);
+            transition: transform 0.6s ease;
+        }
+
+        .rack:hover,
+        .rack:focus-visible {
+            transform: translateY(-0.5cqw) scale(1.05);
+            filter: brightness(1.06);
+            box-shadow: 0 1.2cqw 2.4cqw rgba(0, 0, 0, 0.65), 0 0 0 0.3cqw rgba(143, 211, 255, 0.8);
+            z-index: 4;
+        }
+
+        .rack-top {
+            position: relative;
+            max-width: 100%;
+            font-size: max(7px, 2.3cqw);
+            line-height: 1.2;
+            font-weight: 700;
+            text-align: center;
+            color: #1d2329;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            overflow-wrap: anywhere;
+        }
+
+        .rack.pulling {
+            transform: scale(1.2);
+            z-index: 6;
+            filter: brightness(1.12);
+            box-shadow: 0 2cqw 4cqw rgba(0, 0, 0, 0.7), 0 0 0 0.3cqw var(--ice), 0 0 3cqw rgba(143, 211, 255, 0.8);
+        }
+
+        .rack.out {
+            background: radial-gradient(ellipse at 50% 60%, #050709, #151b21);
+            box-shadow: inset 0 0.4cqw 1cqw #000;
+            transform: none;
+            filter: none;
+        }
+
+        .rack.out > *,
+        .rack.out::before {
+            opacity: 0;
+        }
+
+        .rack.slide-in {
+            animation: slideIn 0.5s cubic-bezier(.2, .9, .3, 1.2);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: scale(1.22);
+                filter: brightness(1.35);
+            }
+        }
+
+        .rack.match,
+        .puck.match .puck-body {
+            animation: glow 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 0 0.3cqw rgba(74, 214, 255, 0.9), 0 0 1cqw rgba(74, 214, 255, 0.6);
+            }
+
+            to {
+                box-shadow: 0 0 0 0.3cqw rgba(74, 214, 255, 0.9), 0 0 3.5cqw rgba(74, 214, 255, 0.9);
+            }
+        }
+
+        /* door: a real slab with a front, a back and an edge; hinged on the right */
+        .door {
+            position: absolute;
+            inset: 0;
+            transform-origin: right center;
+            transform-style: preserve-3d;
+            transition: transform 1.1s cubic-bezier(.55, .05, .3, 1);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .freezer.open .door {
+            transform: rotateY(116deg);
+            transition: transform 1.6s cubic-bezier(.5, .02, .12, 1.02);
+        }
+
+        .door-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.2cqw;
+        }
+
+        /* brushed stainless */
+        .door-front {
+            background:
+                linear-gradient(90deg, rgba(0, 0, 0, 0.1), transparent 6%, transparent 92%, rgba(0, 0, 0, 0.13)),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px 4px),
+                linear-gradient(170deg, #e6e8e9, #d3d6d8 50%, #c1c5c8);
+            border: 1px solid #aeb4b8;
+            box-shadow: inset 0 0 0 0.4cqw rgba(255, 255, 255, 0.45), inset 0 -8cqw 10cqw rgba(40, 50, 60, 0.09);
+        }
+
+        /* slow sheen that slides over the closed door */
+        .door-sheen {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .door-sheen::after {
+            content: '';
+            position: absolute;
+            inset: -20% -60%;
+            background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.7) 50%, transparent 58%);
+            transform: translateX(-60%);
+            animation: sheen 7s ease-in-out infinite;
+        }
+
+        @keyframes sheen {
+
+            0%,
+            55% {
+                transform: translateX(-60%);
+            }
+
+            100% {
+                transform: translateX(60%);
+            }
+        }
+
+        .door-back {
+            transform: translateZ(-4.5cqw) rotateY(180deg);
+            background:
+                repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0 0.4cqw, transparent 0.4cqw 5cqw),
+                linear-gradient(90deg, #cdd5db, #eef2f5 45%, #aeb8c0);
+            box-shadow: inset 0 0 0 1.8cqw #dfe5ea, inset 0 0 0 3.4cqw #1c2228, inset 0 0 0 4cqw #5d6770, inset 0 0 9cqw rgba(0, 0, 0, 0.3);
+        }
+
+        .door-back::after {
+            content: '';
+            position: absolute;
+            inset: 4cqw;
+            border-radius: 1cqw;
+            background: var(--frost-tex);
+            opacity: 0.55;
+        }
+
+        .door-edge {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 4.5cqw;
+            transform-origin: left center;
+            transform: rotateY(90deg);
+            border-radius: 0.6cqw;
+            background: linear-gradient(90deg, #b3bcc3, #f7f9fa 45%, #e9edf0 65%, #8d979f);
+        }
+
+        .plate {
+            position: absolute;
+            top: 4.6cqw;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 0.24em;
+            font-size: 2.5cqw;
+            color: #7c858d;
+        }
+
+        .plate b {
+            color: #c2453a;
+        }
+
+        /* blue-framed touchscreen */
+        .panel {
+            position: absolute;
+            top: 40cqw;
+            left: 12cqw;
+            width: 33cqw;
+            height: 27cqw;
+            padding: 2.6cqw;
+            border-radius: 3.4cqw;
+            background: linear-gradient(160deg, #55b0ee, #1f6fc0 60%, #18579f);
+            box-shadow: 0 0.7cqw 1.6cqw rgba(0, 0, 0, 0.32), inset 0 0.3cqw 0 rgba(255, 255, 255, 0.5), inset 0 -0.5cqw 0.7cqw rgba(0, 0, 0, 0.28);
+        }
+
+        .lcd {
+            position: relative;
+            height: 100%;
+            border-radius: 1.4cqw;
+            background: radial-gradient(ellipse at 50% 28%, #1f3a58, #08131e 78%);
+            box-shadow: inset 0 0 1.6cqw #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3cqw;
+            padding-bottom: 2.4cqw;
+            color: #f2f8ff;
+            text-shadow: 0 0 1.4cqw rgba(160, 210, 255, 0.85);
+            overflow: hidden;
+            transition: color 0.6s, text-shadow 0.6s;
+        }
+
+        .lcd::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), transparent 38%);
+            pointer-events: none;
+        }
+
+        .lcd-temp {
+            font-size: 7.2cqw;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lcd-unit {
+            font-size: 2.6cqw;
+            font-weight: 600;
+            align-self: flex-start;
+            margin-top: 6.2cqw;
+        }
+
+        .lcd.warn {
+            color: #ffb35c;
+            text-shadow: 0 0 1.4cqw rgba(255, 179, 92, 0.85);
+        }
+
+        .leds {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 1.8cqw;
+            display: flex;
+            justify-content: center;
+            gap: 1.3cqw;
+        }
+
+        .led {
+            width: 1.2cqw;
+            height: 1.2cqw;
+            border-radius: 50%;
+            background: #33414d;
+        }
+
+        .led.on {
+            background: #3ee08f;
+            box-shadow: 0 0 1cqw #3ee08f;
+        }
+
+        .led.alarm {
+            background: #ff5a5a;
+            box-shadow: 0 0 1.2cqw #ff5a5a;
+            animation: blink 0.6s steps(1) infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        .badge {
+            position: absolute;
+            top: 70cqw;
+            left: 13cqw;
+            width: 4.2cqw;
+            height: 4.8cqw;
+            border-radius: 0.5cqw;
+            background: linear-gradient(180deg, #49a6e8, #1f6fc0);
+            color: #fff;
+            font-size: 3cqw;
+            line-height: 4.8cqw;
+            text-align: center;
+        }
+
+        .sticker {
+            position: absolute;
+            top: 80cqw;
+            right: 9cqw;
+            width: 38cqw;
+            transform: rotate(2deg);
+            background: #fffbe6;
+            border-radius: 0.6cqw;
+            padding: 2cqw 2.4cqw;
+            box-shadow: 0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.16);
+            font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+            color: #24405a;
+            text-align: center;
+        }
+
+        .sticker::before {
+            content: '';
+            position: absolute;
+            top: -1.4cqw;
+            left: 50%;
+            width: 12cqw;
+            height: 3cqw;
+            transform: translateX(-50%) rotate(-3deg);
+            background: rgba(140, 200, 230, 0.6);
+        }
+
+        .sticker .st-title {
+            font-size: 3.8cqw;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .sticker .st-sub {
+            font-size: 2.4cqw;
+            margin-top: 0.4cqw;
+            opacity: 0.8;
+        }
+
+        /* latch handle hanging off the free (left) edge */
+        .handle {
+            position: absolute;
+            left: -3.8cqw;
+            top: 49cqw;
+            width: 6.4cqw;
+            height: 24cqw;
+            border-radius: 1.2cqw;
+            background: linear-gradient(90deg, #858c91, #e1e4e6 42%, #b9bec2 70%, #7f868b);
+            box-shadow: 0.8cqw 0.8cqw 1.6cqw rgba(0, 0, 0, 0.3), inset 0 0.3cqw 0 rgba(255, 255, 255, 0.6);
+            transform-origin: 100% 50%;
+            transition: transform 0.3s cubic-bezier(.3, 1.5, .5, 1);
+        }
+
+        .handle::before {
+            content: '';
+            position: absolute;
+            left: 5cqw;
+            top: 4cqw;
+            bottom: 4cqw;
+            width: 4.4cqw;
+            border-radius: 0 1cqw 1cqw 0;
+            background: linear-gradient(90deg, #a4aaaf, #d3d6d8);
+            box-shadow: 0.3cqw 0.3cqw 0.6cqw rgba(0, 0, 0, 0.2);
+        }
+
+        .handle::after {
+            content: '';
+            position: absolute;
+            left: 1.7cqw;
+            top: 2.6cqw;
+            bottom: 2.6cqw;
+            width: 1.3cqw;
+            border-radius: 1cqw;
+            background: rgba(0, 0, 0, 0.22);
+            box-shadow: inset 0 0 0.4cqw rgba(0, 0, 0, 0.5);
+        }
+
+        .door:hover .handle {
+            transform: rotate(-5deg) translateX(-0.5cqw);
+        }
+
+        .hinge {
+            position: absolute;
+            right: -0.9cqw;
+            width: 1.8cqw;
+            height: 7cqw;
+            border-radius: 0.6cqw;
+            background: linear-gradient(90deg, #7b858d, #d6dce1, #7b858d);
+        }
+
+        .hinge.h1 {
+            top: 9cqw;
+        }
+
+        .hinge.h2 {
+            top: calc(50% - 3.5cqw);
+        }
+
+        .hinge.h3 {
+            bottom: 9cqw;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 7cqw;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: max(11px, 2.6cqw);
+            font-weight: 600;
+            color: #2f6f8c;
+            animation: bob 2.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes bob {
+            50% {
+                transform: translateY(-0.8cqw);
+                opacity: 0.6;
+            }
+        }
+
+        /* ===== LN2 dewar ===== */
+        .dewar {
+            position: relative;
+            height: 179cqw;
+        }
+
+        /* cold light rising out of the open neck */
+        .dw-glow {
+            position: absolute;
+            left: 4cqw;
+            right: 4cqw;
+            top: 0;
+            height: 72cqw;
+            background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(150, 220, 255, 0.4), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            pointer-events: none;
+        }
+
+        .dewar.open .dw-glow {
+            opacity: 1;
+            transition: opacity 1.4s ease 0.5s;
+        }
+
+        .dw-neck-back {
+            position: absolute;
+            left: 28cqw;
+            top: 64.5cqw;
+            width: 44cqw;
+            height: 11cqw;
+            border-radius: 50%;
+            background: linear-gradient(90deg, #59636b, #e6eaed 30%, #aab3ba 60%, #5b656d);
+        }
+
+        .dw-neck-back::before,
+        .dw-neck-back::after {
+            content: '';
+            position: absolute;
+            inset: 1cqw 3cqw;
+            border-radius: 50%;
+        }
+
+        .dw-neck-back::before {
+            background: radial-gradient(ellipse at 50% 75%, #12384f, #05090c 75%);
+            box-shadow: inset 0 0.8cqw 1.4cqw #000;
+        }
+
+        .dw-neck-back::after {
+            background: radial-gradient(ellipse at 50% 85%, #e4f7ff, #49a9d4 40%, #0a1c28 88%);
+            box-shadow: 0 0 7cqw 1.5cqw rgba(140, 215, 255, 0.5);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .dewar.open .dw-neck-back::after {
+            opacity: 1;
+            transition: opacity 1s ease 0.4s;
+        }
+
+        /* the puck cane slides up through the neck; everything below the rim is clipped */
+        .cane-window {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100cqw;
+            height: 74.5cqw;
+            clip-path: inset(-40cqw -40cqw 0 -40cqw);
+        }
+
+        .cane {
+            position: absolute;
+            inset: 0;
+            transform: translateY(106%);
+            transition: transform 0.7s cubic-bezier(.6, 0, .8, .4);
+        }
+
+        .dewar.open .cane {
+            transform: none;
+            transition: transform 1.5s cubic-bezier(.2, .85, .25, 1.04) 0.65s;
+        }
+
+        .cane-rod {
+            position: absolute;
+            left: 49cqw;
+            width: 2cqw;
+            top: 9cqw;
+            bottom: -12cqw;
+            border-radius: 1cqw;
+            background: linear-gradient(90deg, #5f6971, #f1f4f6 45%, #7f8991);
+        }
+
+        .cane-grip {
+            position: absolute;
+            left: 42.5cqw;
+            top: 1.5cqw;
+            width: 15cqw;
+            height: 10cqw;
+            border: 1.8cqw solid #cdd4da;
+            border-radius: 50% 50% 46% 46%;
+            box-shadow: inset 0 0 0 0.35cqw rgba(0, 0, 0, 0.3), 0 0.5cqw 1cqw rgba(0, 0, 0, 0.45);
+        }
+
+        .puck {
+            position: absolute;
+            left: 33cqw;
+            top: calc(13.6cqw + var(--p) * 13.5cqw);
+            width: 34cqw;
+            height: 12.7cqw;
+            padding: 0;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(.3, 1.5, .5, 1), filter 0.2s, opacity 0.3s;
+        }
+
+        .puck:hover,
+        .puck:focus-visible {
+            transform: translateX(3cqw) scale(1.06);
+            filter: brightness(1.12) drop-shadow(0 0 2cqw rgba(143, 211, 255, 0.8));
+            z-index: 3;
+        }
+
+        .puck-body {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 2.6cqw;
+            bottom: 0;
+            border-bottom-left-radius: 50% 2.6cqw;
+            border-bottom-right-radius: 50% 2.6cqw;
+            background:
+                var(--frost-tex),
+                repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 3px),
+                linear-gradient(90deg, #46290f, #b97d42 16%, #f0c48c 28%, #c48a4c 46%, #8a5a2c 72%, #b07a44 88%, #46290f);
+            box-shadow: inset 0 -1cqw 1.4cqw rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5cqw;
+            padding-top: 2.4cqw;
+        }
+
+        .puck-top {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 5.2cqw;
+            border-radius: 50%;
+            background:
+                radial-gradient(ellipse at 50% 50%, #e3e8ec 0 9%, transparent 10%),
+                radial-gradient(ellipse 14% 30% at 30% 45%, #120b06 96%, transparent),
+                radial-gradient(ellipse 14% 30% at 70% 45%, #120b06 96%, transparent),
+                radial-gradient(ellipse at 50% 50%, transparent 0 54%, rgba(0, 0, 0, 0.28) 55% 60%, transparent 61%),
+                conic-gradient(from 30deg, #b97d42, #f0c48c 12%, #96602f 26%, #dba56a 42%, #7d4c22 56%, #e0ac70 70%, #a06a34 86%, #b97d42);
+            box-shadow: inset 0 -0.3cqw 0.5cqw rgba(0, 0, 0, 0.3), 0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.35);
+        }
+
+        .p-label {
+            background: #10161b;
+            color: var(--ice);
+            font-size: max(7px, 2.5cqw);
+            font-weight: 700;
+            line-height: 1.25;
+            padding: 0 1.2cqw;
+            border-radius: 0.5cqw;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 1px 2px #000;
+            max-width: 84%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .p-row {
+            display: flex;
+            align-items: center;
+            gap: 1cqw;
+            width: 62%;
+        }
+
+        .p-meter {
+            flex: 1;
+            height: 0.9cqw;
+            border-radius: 1cqw;
+            background: rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .p-meter i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #4a90a4, #8fd3ff);
+            box-shadow: 0 0 1cqw #8fd3ff;
+            transition: width 0.6s ease;
+        }
+
+        .p-n {
+            font-size: max(6px, 1.9cqw);
+            font-weight: 700;
+            line-height: 1;
+            color: #2a1608;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .puck.pulling {
+            transform: translateX(16cqw) scale(1.12);
+            filter: brightness(1.2) drop-shadow(0 0 3cqw rgba(143, 211, 255, 0.95));
+            z-index: 4;
+        }
+
+        .puck.out {
+            opacity: 0.12;
+            transform: none;
+            filter: none;
+        }
+
+        .puck.slide-in {
+            animation: puckIn 0.5s cubic-bezier(.2, .9, .3, 1.2);
+        }
+
+        @keyframes puckIn {
+            from {
+                transform: translateX(14cqw) scale(1.1);
+                filter: brightness(1.3);
+            }
+        }
+
+        .dw-neck-front {
+            position: absolute;
+            left: 28cqw;
+            top: 70cqw;
+            width: 44cqw;
+            height: 15cqw;
+            background: linear-gradient(90deg, #48525a, #dfe4e8 28%, #f5f7f8 34%, #a7b0b7 60%, #525c64);
+            -webkit-mask-image: radial-gradient(ellipse 19cqw 4.5cqw at 50% 0, transparent 97%, #000 100%);
+            mask-image: radial-gradient(ellipse 19cqw 4.5cqw at 50% 0, transparent 97%, #000 100%);
+        }
+
+        .dw-lip {
+            position: absolute;
+            left: 28cqw;
+            top: 64.5cqw;
+            width: 44cqw;
+            height: 11cqw;
+            border-radius: 50%;
+            border: 0.5cqw solid transparent;
+            border-bottom-color: rgba(255, 255, 255, 0.75);
+            pointer-events: none;
+        }
+
+        .dw-handle {
+            position: absolute;
+            top: 91cqw;
+            width: 10cqw;
+            height: 18cqw;
+            border: 1.9cqw solid #98a2aa;
+            border-radius: 5cqw;
+            box-shadow: inset 0 0 0 0.3cqw rgba(0, 0, 0, 0.25);
+        }
+
+        .dw-handle.l {
+            left: 0.5cqw;
+        }
+
+        .dw-handle.r {
+            right: 0.5cqw;
+        }
+
+        .dw-body {
+            position: absolute;
+            left: 6cqw;
+            top: 80cqw;
+            width: 88cqw;
+            height: 91cqw;
+            border-radius: 46% 46% 10% 10% / 24% 24% 7% 7%;
+            background:
+                repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+                linear-gradient(90deg, #333c44 0%, #8a949c 7%, #e6eaed 22%, #fbfcfd 29%, #c5ccd2 43%, #99a2aa 62%, #78828a 80%, #aab3ba 91%, #3d464e 100%);
+            box-shadow: inset 0 -4cqw 6cqw rgba(0, 0, 0, 0.4), inset 0 1.4cqw 1.2cqw rgba(255, 255, 255, 0.55);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        /* weld seams */
+        .dw-body::before,
+        .dw-body::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 0.5cqw;
+            background: rgba(0, 0, 0, 0.22);
+            box-shadow: 0 0.5cqw 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .dw-body::before {
+            top: 25%;
+        }
+
+        .dw-body::after {
+            top: 88%;
+        }
+
+        /* frost creeps down from the neck while the dewar is open */
+        .dw-frost {
+            position: absolute;
+            inset: 0 0 55% 0;
+            background:
+                var(--frost-tex),
+                radial-gradient(ellipse 60% 100% at 50% 0, rgba(240, 250, 255, 0.95), transparent 75%);
+            opacity: 0.25;
+            transition: opacity 2s ease;
+            pointer-events: none;
+        }
+
+        .dewar.open .dw-frost {
+            opacity: 1;
+            transition: opacity 6s ease 1s;
+        }
+
+        .dw-band {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 33%;
+            height: 43%;
+            background:
+                linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 20%, rgba(255, 255, 255, 0.2) 29%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.2) 75%, rgba(0, 0, 0, 0.6)),
+                linear-gradient(180deg, #2f86ad, #1a5270);
+            border-top: 0.5cqw solid rgba(255, 255, 255, 0.6);
+            border-bottom: 0.5cqw solid rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.4cqw;
+            color: #fff;
+        }
+
+        .dw-name {
+            font-size: 12cqw;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            text-shadow: 0 0.3cqw 0.6cqw rgba(0, 0, 0, 0.35);
+        }
+
+        .dw-name sub {
+            font-size: 0.55em;
+        }
+
+        .dw-lcd {
+            padding: 0.6cqw 2.4cqw;
+            border-radius: 0.8cqw;
+            background: linear-gradient(180deg, #04121c, #0a2231);
+            box-shadow: inset 0 0 1.2cqw #000, 0 1px 0 rgba(255, 255, 255, 0.3);
+            font-family: 'Consolas', 'SFMono-Regular', Menlo, monospace;
+            font-size: max(8px, 4.2cqw);
+            font-weight: 700;
+            color: #8fe3ff;
+            text-shadow: 0 0 1.4cqw rgba(143, 227, 255, 0.9);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dw-level {
+            width: 44%;
+            height: 1.5cqw;
+            border-radius: 1cqw;
+            background: rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .dw-level i {
+            display: block;
+            height: 100%;
+            width: 78%;
+            border-radius: 1cqw;
+            background: linear-gradient(90deg, #8fd3ff, #e6f7ff, #8fd3ff);
+            background-size: 200% 100%;
+            animation: level 2.4s linear infinite;
+        }
+
+        @keyframes level {
+            to {
+                background-position: -200% 0;
+            }
+        }
+
+        .dw-hint {
+            bottom: 5.5cqw;
+            font-size: max(11px, 3.4cqw);
+            color: #25566e;
+            transition: opacity 0.3s;
+        }
+
+        .dewar.open .dw-hint {
+            opacity: 0;
+            animation: none;
+        }
+
+        .dw-base {
+            position: absolute;
+            left: 3cqw;
+            right: 3cqw;
+            top: 169cqw;
+            height: 8cqw;
+            border-radius: 2cqw 2cqw 3cqw 3cqw;
+            background: linear-gradient(180deg, #3d4750, #171c21);
+            box-shadow: inset 0 0.5cqw 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .dw-caster {
+            position: absolute;
+            bottom: -5cqw;
+            width: 7cqw;
+            height: 6cqw;
+            border-radius: 1cqw 1cqw 3.5cqw 3.5cqw;
+            background: radial-gradient(circle at 50% 62%, #76808a 0 24%, #1d2328 27%);
+        }
+
+        .dw-caster.l {
+            left: 5%;
+        }
+
+        .dw-caster.c {
+            left: calc(50% - 3.5cqw);
+        }
+
+        .dw-caster.r {
+            right: 5%;
+        }
+
+        /* lid: cap, carry handle and the foam plug that sits in the neck */
+        .dw-lid {
+            position: absolute;
+            left: 24cqw;
+            top: 50cqw;
+            width: 52cqw;
+            height: 46cqw;
+            cursor: pointer;
+            z-index: 4;
+            transform-origin: 50% 35%;
+            transition: transform 0.3s cubic-bezier(.3, 1.5, .5, 1);
+            pointer-events: none;
+        }
+
+        .dw-lid > * {
+            pointer-events: auto;
+        }
+
+        .dewar:not(.open):not(.closing) .dw-lid:hover {
+            transform: translateY(-1.4cqw);
+        }
+
+        .lid-handle {
+            position: absolute;
+            left: 16cqw;
+            top: 0;
+            width: 20cqw;
+            height: 12cqw;
+            border: 1.9cqw solid #b9c1c8;
+            border-bottom: 0;
+            border-radius: 10cqw 10cqw 0 0;
+            box-shadow: inset 0 0.4cqw 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .lid-cap {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 8cqw;
+            height: 18cqw;
+            border-radius: 50% / 30%;
+            background: linear-gradient(90deg, #1c2329, #5e6972 20%, #a3adb5 31%, #4a545c 55%, #1a2026);
+            box-shadow: inset 0 -1.5cqw 2cqw rgba(0, 0, 0, 0.55), 0 1.4cqw 2.2cqw rgba(0, 0, 0, 0.5);
+        }
+
+        .lid-cap::after {
+            content: '';
+            position: absolute;
+            left: 2cqw;
+            right: 2cqw;
+            top: 0.6cqw;
+            height: 8.5cqw;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 38% 35%, #b4bdc4, #56606a 70%);
+            box-shadow: inset 0 -0.4cqw 0.8cqw rgba(0, 0, 0, 0.35);
+        }
+
+        .lid-plug {
+            position: absolute;
+            left: 8cqw;
+            right: 8cqw;
+            top: 22cqw;
+            height: 22cqw;
+            border-bottom-left-radius: 50% 3cqw;
+            border-bottom-right-radius: 50% 3cqw;
+            background:
+                var(--frost-tex),
+                linear-gradient(90deg, #8d8975, #f3eed9 28%, #d9d3ba 60%, #8f8a76);
+            clip-path: inset(0 0 100% 0);
+        }
+
+        /* the open pose is the resting style; the animations only play into it */
+        .dewar.open .dw-lid {
+            transform: translate(-53cqw, -30cqw) rotate(-15deg);
+            animation: lidOff 1.3s cubic-bezier(.45, 0, .2, 1), lidFloat 5s ease-in-out 1.3s infinite;
+        }
+
+        .dewar.open .lid-plug {
+            clip-path: inset(0);
+            animation: plugOut 1.3s cubic-bezier(.45, 0, .2, 1);
+        }
+
+        .dewar.closing .dw-lid {
+            animation: lidOn 1.05s cubic-bezier(.45, 0, .2, 1) 0.35s backwards;
+        }
+
+        .dewar.closing .lid-plug {
+            animation: plugIn 1.05s cubic-bezier(.45, 0, .2, 1) 0.35s backwards;
+        }
+
+        @keyframes lidOff {
+            0% {
+                transform: none;
+            }
+
+            10% {
+                transform: translateY(0.8cqw);
+            }
+
+            48% {
+                transform: translateY(-27cqw);
+            }
+
+            100% {
+                transform: translate(-53cqw, -30cqw) rotate(-15deg);
+            }
+        }
+
+        @keyframes lidOn {
+            0% {
+                transform: translate(-53cqw, -30cqw) rotate(-15deg);
+            }
+
+            52% {
+                transform: translateY(-27cqw);
+            }
+
+            90% {
+                transform: translateY(0.8cqw);
+            }
+
+            100% {
+                transform: none;
+            }
+        }
+
+        @keyframes lidFloat {
+            50% {
+                translate: 0 -1.4cqw;
+            }
+        }
+
+        @keyframes plugOut {
+
+            0%,
+            10% {
+                clip-path: inset(0 0 100% 0);
+            }
+
+            48%,
+            100% {
+                clip-path: inset(0);
+            }
+        }
+
+        @keyframes plugIn {
+
+            0%,
+            52% {
+                clip-path: inset(0);
+            }
+
+            90%,
+            100% {
+                clip-path: inset(0 0 100% 0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .stage::before {
+                display: none;
+            }
+
+            .scene {
+                flex-direction: column;
+                align-items: center;
+                gap: 2.5rem;
+                padding: 2.6rem 1rem 1.2rem;
+            }
+
+            .unit-freezer {
+                align-self: flex-start;
+                margin-left: 3vw;
+            }
+
+            .unit-dewar {
+                order: 0;
+            }
+        }
+
+.legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.4rem;
+            flex-wrap: wrap;
+            color: rgba(10, 10, 10, 0.6);
+            font-size: 0.9rem;
+            margin-top: 2.2rem;
+        }
+
+        /* ===== Overlay viewer ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(8, 14, 20, 0.62);
+            backdrop-filter: blur(6px);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+        }
+
+        .overlay.show {
+            visibility: visible;
+            opacity: 1;
+            transition: opacity 0.35s ease, visibility 0s;
+        }
+
+        .viewer {
+            position: relative;
+            width: min(860px, 100%);
+            max-height: calc(100dvh - 2rem);
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            color: var(--panel-text);
+            border: 1px solid var(--panel-line);
+            border-radius: 18px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transform-origin: center;
+            translate: 0 0;
+            transition: translate 0.4s cubic-bezier(.2, .8, .2, 1);
+            overflow: hidden;
+        }
+
+        @media (min-width: 1180px) {
+            .overlay.editing .viewer {
+                translate: -190px 0;
+            }
+        }
+
+        .viewer-head {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.1rem 0.8rem;
+            border-bottom: 1px solid var(--panel-line);
+        }
+
+        .vh-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .crumbs {
+            font-size: 0.8rem;
+            color: var(--panel-muted);
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .crumbs button {
+            background: none;
+            border: 0;
+            color: var(--ice);
+            cursor: pointer;
+            padding: 0;
+            font-size: inherit;
+        }
+
+        .crumbs button:hover {
+            text-decoration: underline;
+        }
+
+        .title-input {
+            width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--panel-text);
+            font-size: 1.35rem;
+            font-weight: 700;
+            padding: 0.1rem 0.4rem;
+            margin-left: -0.4rem;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .title-input:hover {
+            border-color: var(--panel-line);
+        }
+
+        .title-input:focus {
+            outline: none;
+            border-color: var(--ice);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .title-input::placeholder {
+            color: rgba(230, 237, 243, 0.45);
+        }
+
+        .icon-btn {
+            flex: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--panel-line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--panel-text);
+            cursor: pointer;
+            font-size: 1.05rem;
+            display: grid;
+            place-items: center;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(143, 211, 255, 0.12);
+            border-color: var(--ice);
+        }
+
+        .icon-btn[hidden] {
+            display: none;
+        }
+
+        .viewer-body {
+            overflow-y: auto;
+            padding: 1.3rem;
+        }
+
+        .viewer-body.swap {
+            animation: swap 0.4s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        @keyframes swap {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: auto minmax(220px, 1fr);
+            gap: 1.4rem;
+            align-items: start;
+        }
+
+        .contents h4 {
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--panel-muted);
+            margin-bottom: 0.55rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .contents ol {
+            list-style: none;
+            max-height: 440px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .contents li button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 0.55rem;
+            background: none;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--panel-text);
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .contents li button:hover,
+        .contents li button.sel {
+            background: rgba(143, 211, 255, 0.08);
+            border-color: var(--panel-line);
+        }
+
+        .contents .pos {
+            flex: none;
+            min-width: 2.3rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--ice);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .contents .c-dot {
+            flex: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .contents .c-name {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.92rem;
+        }
+
+        .contents .c-owner {
+            font-size: 0.78rem;
+            color: var(--panel-muted);
+            white-space: nowrap;
+        }
+
+        .contents .empty-note {
+            color: var(--panel-muted);
+            font-size: 0.9rem;
+            padding: 0.4rem 0.2rem;
+            line-height: 1.5;
+        }
+
+        /* pulled-out rack: mirror-polished steel, levels top to bottom, door end on the right */
+        .rackview {
+            --mirror: linear-gradient(118deg, #f6f8f9 0%, #98a1a8 9%, #e6eaed 19%, #77818a 31%, #f2f5f6 44%, #8b949b 56%, #dfe4e7 67%, #6f7981 80%, #eef1f3 92%, #a3acb3 100%);
+            position: relative;
+            width: min(470px, 82vw);
+            padding: 12px 34px 14px 14px;
+            border-radius: 4px;
+            background: var(--mirror);
+            box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(0, 0, 0, 0.35), 0 18px 36px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        /* a reflection drifting across the polished steel */
+        .rackview::after {
+            content: '';
+            position: absolute;
+            inset: -30% -70%;
+            background: linear-gradient(112deg, transparent 44%, rgba(255, 255, 255, 0.55) 50%, transparent 56%);
+            transform: translateX(-45%);
+            animation: mirrorSweep 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes mirrorSweep {
+
+            0%,
+            35% {
+                transform: translateX(-45%);
+            }
+
+            100% {
+                transform: translateX(45%);
+            }
+        }
+
+        .enter.rackview {
+            transform-origin: 0% 50%;
+            animation: rackPull 0.8s cubic-bezier(.2, .9, .25, 1) backwards;
+        }
+
+        @keyframes rackPull {
+            from {
+                transform: perspective(1100px) translateX(-90px) rotateY(68deg) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        .rv-handle {
+            position: absolute;
+            right: 10px;
+            top: 24%;
+            bottom: 20%;
+            width: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #5f6971, #f4f6f8 45%, #8a949c);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .rv-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #1d2329;
+        }
+
+        /* the gaps between slots are the steel dividers and shelves */
+        .rv-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--cols), 1fr);
+            gap: 5px;
+            padding: 5px;
+            border-radius: 2px;
+            background: var(--mirror);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+        }
+
+        /* one open slot: you look straight through to the far wall, which mirrors the room */
+        .rbox {
+            position: relative;
+            min-width: 0;
+            height: 56px;
+            padding: 5px 4px 0 9px;
+            border: 0;
+            border-radius: 1px;
+            cursor: pointer;
+            display: flex;
+            align-items: stretch;
+            background:
+                linear-gradient(118deg, transparent 24%, rgba(255, 255, 255, 0.28) 33%, transparent 42%, transparent 60%, rgba(255, 255, 255, 0.14) 67%, transparent 75%),
+                linear-gradient(180deg, #151c22, #36414a);
+            box-shadow: inset 5px 0 0 rgba(235, 240, 243, 0.55), inset 6px 0 0 rgba(0, 0, 0, 0.35), inset 0 4px 7px rgba(0, 0, 0, 0.65);
+        }
+
+        .rb-card {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            padding: 2px 7px 9px;
+            text-align: left;
+            color: rgba(230, 237, 243, 0.5);
+            transition: transform 0.2s cubic-bezier(.3, 1.6, .5, 1), box-shadow 0.2s;
+        }
+
+        /* white cardboard freezer box, side on: the lid overlaps a slightly narrower base */
+        .rbox.has .rb-card {
+            color: #2a3138;
+            border-radius: 2px 2px 1px 1px;
+            background:
+                linear-gradient(100deg, rgba(0, 0, 0, 0.05), transparent 12%, transparent 85%, rgba(0, 0, 0, 0.07)),
+                linear-gradient(180deg, #ffffff, #f4f3ee);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 1px 0 #fff;
+        }
+
+        .rbox.has .rb-card::after {
+            content: '';
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            bottom: 0;
+            height: 7px;
+            background: linear-gradient(180deg, #d9d7ce, #efeee8 45%);
+            border-top: 1px solid rgba(0, 0, 0, 0.22);
+        }
+
+        .rbox:hover .rb-card,
+        .rbox:focus-visible .rb-card {
+            transform: translateY(-2px) scale(1.06);
+        }
+
+        .rbox:hover,
+        .rbox:focus-visible {
+            z-index: 2;
+            outline: 2px solid var(--ice);
+            outline-offset: 1px;
+        }
+
+        /* a box sliding out of the side of the rack, toward you */
+        .rbox.pulling {
+            z-index: 3;
+        }
+
+        .rbox.pulling .rb-card {
+            transform: scale(1.3);
+            box-shadow: 0 0 0 2px var(--ice), 0 0 22px rgba(143, 211, 255, 0.9), 0 14px 26px rgba(0, 0, 0, 0.6);
+        }
+
+        .rv-foot {
+            margin-top: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1d2329;
+            text-align: center;
+        }
+
+        .rb-name {
+            font-size: 0.76rem;
+            font-weight: 700;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rb-meta {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rbox:not(.has) .rb-meta {
+            visibility: hidden;
+        }
+
+        .rb-fill {
+            flex: 1;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.14);
+            overflow: hidden;
+        }
+
+        .rb-fill i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #4a90a4, #6cc3dd);
+        }
+
+        .rb-n {
+            font-size: 0.68rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rbox.match .rb-card {
+            animation: glowPx 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowPx {
+            from {
+                box-shadow: 0 0 0 2px rgba(74, 214, 255, 0.9), 0 0 6px rgba(74, 214, 255, 0.6);
+            }
+
+            to {
+                box-shadow: 0 0 0 2px rgba(74, 214, 255, 0.9), 0 0 18px rgba(74, 214, 255, 0.9);
+            }
+        }
+
+        .enter .rbox .rb-card {
+            animation: pop 0.38s cubic-bezier(.3, 1.6, .5, 1) backwards;
+            animation-delay: calc(var(--i) * 20ms + 420ms);
+        }
+
+        /* cryobox (9x9) */
+        .cryobox {
+            position: relative;
+            width: min(470px, 82vw);
+            padding: 14px;
+            border-radius: 12px;
+            background:
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+                linear-gradient(145deg, #ffffff, #f3f2ec 70%, #e6e4db);
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), inset 0 -3px 6px rgba(0, 0, 0, 0.25), 0 18px 36px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+
+        .box-grid {
+            display: grid;
+            grid-template-columns: 18px repeat(9, 1fr);
+            gap: 4px;
+        }
+
+        .box-grid .lbl {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #3a444d;
+            display: grid;
+            place-items: center;
+        }
+
+        .well {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 20%;
+            border: 0;
+            cursor: pointer;
+            background: linear-gradient(145deg, #c6c4b9, #e3e1d8);
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3), 0 1px 0 #fff;
+            transition: transform 0.18s cubic-bezier(.3, 1.6, .5, 1);
+        }
+
+        .well:hover {
+            transform: scale(1.14);
+            z-index: 2;
+        }
+
+        .well:not(.filled):hover::after {
+            content: '+';
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: #2f6f8c;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .well .cap {
+            position: absolute;
+            inset: 7%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cap) 45%, white) 0 14%, var(--cap) 46%, color-mix(in srgb, var(--cap) 65%, black) 100%);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 2px color-mix(in srgb, var(--cap) 75%, black);
+        }
+
+        .well .cap::after {
+            content: '';
+            position: absolute;
+            inset: 28%;
+            border-radius: 50%;
+            box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.25);
+            background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.35), transparent 60%);
+        }
+
+        .well.sel {
+            box-shadow: 0 0 0 3px var(--ice), 0 0 14px var(--ice);
+            transform: scale(1.12);
+            z-index: 3;
+        }
+
+        .well.hit::before,
+        .slot.hit::before,
+        .gbox.hit .gb-disc::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid #4ad6ff;
+            animation: ring 1.1s ease-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes ring {
+            from {
+                transform: scale(0.85);
+                opacity: 1;
+            }
+
+            to {
+                transform: scale(1.35);
+                opacity: 0;
+            }
+        }
+
+        .well.saved .cap,
+        .slot.saved .grid-disc {
+            animation: saved 0.5s cubic-bezier(.3, 1.8, .5, 1);
+        }
+
+        @keyframes saved {
+            from {
+                transform: scale(0.3);
+            }
+        }
+
+        .enter .well {
+            animation: pop 0.38s cubic-bezier(.3, 1.6, .5, 1) backwards;
+            animation-delay: calc(var(--i) * 4ms + 380ms);
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .lid {
+            display: none;
+        }
+
+        .enter .lid {
+            display: flex;
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background:
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 3px),
+                linear-gradient(145deg, #ffffff, #efeee8);
+            box-shadow: inset 0 0 0 6px rgba(0, 0, 0, 0.08);
+            font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+            font-size: 1.6rem;
+            color: #1d3550;
+            animation: lidOff 0.75s cubic-bezier(.6, 0, .3, 1) 0.32s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes lidOff {
+            to {
+                transform: translate(18%, -110%) rotate(9deg);
+                opacity: 0;
+            }
+        }
+
+        /* puck top view: bronze disc, 8 outer wells (1-8) and 4 inner wells (9-12) */
+        .puck-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .puck-cap {
+            font-size: 0.82rem;
+            color: var(--panel-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .puck-disc {
+            position: relative;
+            width: min(430px, 82vw);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            container-type: inline-size;
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5);
+        }
+
+        /* the anodised body, with the alignment notch cut out of the top edge */
+        .puck-disc::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background:
+                repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.05) 0 1.5deg, rgba(0, 0, 0, 0.05) 1.5deg 3deg),
+                conic-gradient(from 35deg, #8c5a2c, #c08a50 10%, #744620 24%, #a87440 38%, #643a18 52%, #b8824a 66%, #7c4e24 80%, #a87240 92%, #8c5a2c);
+            box-shadow: inset 0 -8px 18px rgba(0, 0, 0, 0.4), inset 0 6px 10px rgba(255, 220, 170, 0.45);
+            -webkit-mask-image: radial-gradient(circle 3.4cqw at 50% 0, transparent 96%, #000 100%);
+            mask-image: radial-gradient(circle 3.4cqw at 50% 0, transparent 96%, #000 100%);
+        }
+
+        .enter.puck-disc {
+            animation: spinIn 0.8s cubic-bezier(.2, .9, .25, 1) 0.2s backwards;
+        }
+
+        @keyframes spinIn {
+            from {
+                transform: rotate(-140deg) scale(0.55);
+                opacity: 0;
+            }
+        }
+
+        .gbox {
+            --r: 36.5cqw;
+            --d: 22cqw;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: var(--d);
+            height: var(--d);
+            margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+            transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a)));
+            border: 0;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .gbox.inner {
+            --r: 17cqw;
+            --d: 20.5cqw;
+        }
+
+        .gbox:hover,
+        .gbox:focus-visible {
+            z-index: 3;
+        }
+
+        /* empty well: a dark machined pocket */
+        .gb-disc {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 38%, #3a2616, #120b06 72%);
+            box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 220, 170, 0.45);
+            transition: transform 0.22s cubic-bezier(.3, 1.6, .5, 1), box-shadow 0.2s;
+        }
+
+        /* a grid box sitting in the well */
+        .gbox.has .gb-disc {
+            inset: 6%;
+            background: radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--bc, #5a6470) 60%, white), var(--bc, #5a6470) 58%, color-mix(in srgb, var(--bc, #5a6470) 60%, black));
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 0 0 0.6cqw rgba(255, 255, 255, 0.35), 0 0 0 0.5cqw #120b06;
+        }
+
+        .gbox:hover .gb-disc,
+        .gbox:focus-visible .gb-disc {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 2px var(--ice), 0 6px 14px rgba(0, 0, 0, 0.5);
+        }
+
+        /* four lobes around an empty well; on a loaded box they become the four grid lights */
+        .gb-dot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 22%;
+            height: 22%;
+            margin: -11% 0 0 -11%;
+            border-radius: 50%;
+            transform: rotate(var(--a)) translateY(-195%);
+            background: #120b06;
+        }
+
+        .gbox.has .gb-dot {
+            transform: rotate(var(--a)) translateY(-135%);
+            background: #0c0f12;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .gbox.s12 .gb-dot {
+            width: 13%;
+            height: 13%;
+            margin: -6.5% 0 0 -6.5%;
+            transform: rotate(var(--a)) translateY(-265%);
+        }
+
+        .gbox.has .gb-dot.on {
+            background: radial-gradient(circle at 40% 35%, #f2b27a, var(--st, #c07a45));
+            box-shadow: 0 0 6px color-mix(in srgb, var(--st, #c07a45) 70%, transparent);
+        }
+
+        .gb-num {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 7cqw;
+            font-weight: 800;
+            line-height: 1;
+            color: rgba(255, 235, 210, 0.3);
+            pointer-events: none;
+        }
+
+        .gbox.has .gb-num {
+            font-size: 5cqw;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        .enter .gbox .gb-disc,
+        .enter .gbox .gb-num {
+            animation: pop 0.4s cubic-bezier(.3, 1.6, .5, 1) backwards;
+            animation-delay: calc(var(--i) * 45ms + 650ms);
+        }
+
+        /* machined details */
+        .pk-hole,
+        .pk-pin,
+        .pk-screw {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .pk-hole {
+            left: 46cqw;
+            top: 18.5cqw;
+            width: 8cqw;
+            height: 8cqw;
+            background: radial-gradient(circle at 50% 35%, #5a1620, #1c0509 75%);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 220, 170, 0.4);
+        }
+
+        .pk-pin {
+            top: 14.5cqw;
+            width: 4.4cqw;
+            height: 4.4cqw;
+            background: #120b06;
+            box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255, 220, 170, 0.4);
+        }
+
+        .pk-pin.l {
+            left: 18cqw;
+        }
+
+        .pk-pin.r {
+            right: 18cqw;
+        }
+
+        .pk-screw {
+            width: 5.4cqw;
+            height: 5.4cqw;
+            background:
+                linear-gradient(40deg, transparent 44%, #59626a 45% 55%, transparent 56%),
+                radial-gradient(circle at 40% 32%, #f4f6f7, #9aa3ab 70%);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 0 0.6cqw rgba(0, 0, 0, 0.25);
+            z-index: 2;
+        }
+
+        .pk-screw.c {
+            left: 47.3cqw;
+            top: 47.3cqw;
+        }
+
+        .pk-screw.r {
+            left: 70.5cqw;
+            top: 45cqw;
+        }
+
+        /* clear lid: a soft gloss and the outline of its U-shaped slot */
+        .pk-lid {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.22), transparent 32%, transparent 68%, rgba(255, 255, 255, 0.1));
+            box-shadow: inset 0 0 0 0.5cqw rgba(255, 255, 255, 0.28);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .pk-lid::after {
+            content: '';
+            position: absolute;
+            left: 37cqw;
+            width: 26cqw;
+            top: 55cqw;
+            bottom: 0;
+            border: 0.5cqw solid rgba(255, 255, 255, 0.5);
+            border-bottom: 0;
+            border-radius: 13cqw 13cqw 0 0;
+        }
+
+        /* grid box, top down: a coloured body under a clear lid. .s4 = pin box, .s12 = radial box */
+        .gridbox-big {
+            --bc: #5a6470;
+            position: relative;
+            width: min(380px, 80vw);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            container-type: inline-size;
+            background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--bc) 60%, white), var(--bc) 55%, color-mix(in srgb, var(--bc) 60%, black));
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55), inset 0 -8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .enter.gridbox-big {
+            animation: zoomSpin 0.65s cubic-bezier(.2, .9, .25, 1) backwards;
+        }
+
+        @keyframes zoomSpin {
+            from {
+                transform: rotate(80deg) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        .gb-lid {
+            position: absolute;
+            inset: 3%;
+            border-radius: 50%;
+            background: linear-gradient(130deg, rgba(255, 255, 255, 0.4), transparent 34%, transparent 66%, rgba(255, 255, 255, 0.16));
+            box-shadow: inset 0 0 0 0.8cqw rgba(255, 255, 255, 0.4), 0 0 0 0.5cqw rgba(255, 255, 255, 0.18);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* the clear handling pin, seen end on */
+        .gb-pin {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 17cqw;
+            height: 17cqw;
+            margin: -8.5cqw 0 0 -8.5cqw;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.95), rgba(230, 240, 248, 0.55) 45%, rgba(255, 255, 255, 0.2) 72%);
+            box-shadow: 0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.35), inset 0 0 0 0.6cqw rgba(255, 255, 255, 0.55);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* the 12-grid box has a toothed hub with a threaded hole instead */
+        .s12 .gb-pin {
+            width: 36cqw;
+            height: 36cqw;
+            margin: -18cqw 0 0 -18cqw;
+            background:
+                radial-gradient(circle, color-mix(in srgb, var(--bc) 50%, black) 0 16%, color-mix(in srgb, var(--bc) 72%, white) 17% 60%, transparent 61%),
+                repeating-conic-gradient(from -7.5deg, color-mix(in srgb, var(--bc) 72%, white) 0 15deg, transparent 15deg 30deg);
+            box-shadow: none;
+            filter: drop-shadow(0 0.6cqw 1cqw rgba(0, 0, 0, 0.4));
+        }
+
+        .slot {
+            --r: 29cqw;
+            --d: 27cqw;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: var(--d);
+            height: var(--d);
+            margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+            padding: 0;
+            transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a)));
+            border-radius: 50%;
+            border: 0;
+            cursor: pointer;
+            background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--bc) 28%, #0a0d10), #050608 75%);
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.3);
+            z-index: 1;
+        }
+
+        .s12 .slot {
+            --r: 36.5cqw;
+            --d: 15.5cqw;
+        }
+
+        .slot .slot-n {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5cqw;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.3);
+            pointer-events: none;
+        }
+
+        .s12 .slot .slot-n {
+            font-size: 3.8cqw;
+        }
+
+        .slot:hover,
+        .slot:focus-visible {
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.9), 0 0 0 2px var(--ice);
+            z-index: 4;
+        }
+
+        .slot.sel {
+            box-shadow: 0 0 0 3px var(--ice), 0 0 18px var(--ice);
+            z-index: 4;
+        }
+
+        .grid-disc {
+            position: absolute;
+            inset: 13%;
+            border-radius: 50%;
+            background:
+                repeating-linear-gradient(0deg, rgba(40, 18, 0, 0.45) 0 1px, transparent 1px 5px),
+                repeating-linear-gradient(90deg, rgba(40, 18, 0, 0.45) 0 1px, transparent 1px 5px),
+                radial-gradient(circle at 38% 32%, var(--m1), var(--m2));
+            box-shadow: 0 0 0 3px var(--st, #9aa5b1), 0 3px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .grid-disc::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.25);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), transparent 45%);
+        }
+
+        .enter .slot {
+            animation: pop 0.4s cubic-bezier(.3, 1.6, .5, 1) backwards;
+            animation-delay: calc(var(--i) * 45ms + 300ms);
+        }
+
+        .gbox-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            font-size: 0.82rem;
+            color: var(--panel-muted);
+        }
+
+        .btn-del {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 138, 138, 0.4);
+            background: none;
+            color: #ff8a8a;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-del:hover {
+            background: rgba(196, 60, 60, 0.18);
+        }
+
+        .btn-del.armed {
+            background: #c43c3c;
+            border-color: #c43c3c;
+            color: #fff;
+        }
+
+        /* chooser shown when an empty puck position is clicked */
+        .chooser {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(10, 15, 20, 0.8);
+            backdrop-filter: blur(4px);
+        }
+
+        .chooser[hidden] {
+            display: none;
+        }
+
+        .ch-card {
+            width: min(470px, 100%);
+            max-height: 100%;
+            overflow-y: auto;
+            padding: 1.2rem;
+            border-radius: 16px;
+            border: 1px solid var(--panel-line);
+            background: linear-gradient(180deg, #222c37, #161d25);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            animation: swap 0.3s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .ch-card h3 {
+            font-size: 1.05rem;
+        }
+
+        .ch-card p,
+        .ch-label {
+            font-size: 0.82rem;
+            color: var(--panel-muted);
+        }
+
+        .ch-opts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin: 0.9rem 0;
+        }
+
+        .ch-opt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 1rem 0.6rem 0.9rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--panel-text);
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(.3, 1.5, .5, 1), border-color 0.2s, background 0.2s;
+        }
+
+        .ch-opt:hover,
+        .ch-opt:focus-visible {
+            transform: translateY(-4px);
+            border-color: var(--ice);
+            background: rgba(143, 211, 255, 0.08);
+        }
+
+        .ch-opt b {
+            font-size: 0.95rem;
+        }
+
+        .ch-opt small {
+            font-size: 0.76rem;
+            color: var(--panel-muted);
+            text-align: center;
+        }
+
+        .gridbox-big.mini {
+            display: block;
+            width: 116px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45), inset 0 -4px 8px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+        }
+
+        .ch-label {
+            margin-bottom: 0.45rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+        }
+
+        .ch-cancel {
+            display: block;
+            margin: 1rem auto 0;
+            padding: 0.4rem 1rem;
+            border: 0;
+            background: none;
+            color: var(--panel-muted);
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .ch-cancel:hover {
+            color: var(--panel-text);
+        }
+
+        .status-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.9rem;
+            margin-top: 1rem;
+            font-size: 0.78rem;
+            color: var(--panel-muted);
+        }
+
+        .status-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .status-legend i {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* tooltip */
+        .tip {
+            position: fixed;
+            z-index: 2600;
+            pointer-events: none;
+            background: #0b1016;
+            color: var(--panel-text);
+            border: 1px solid var(--panel-line);
+            border-radius: 10px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.82rem;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            max-width: 240px;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.12s, transform 0.12s;
+        }
+
+        .tip.show {
+            opacity: 1;
+            transform: none;
+        }
+
+        .tip b {
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .tip span {
+            color: var(--panel-muted);
+        }
+
+        /* ===== Editor ===== */
+        .editor {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: min(380px, 100%);
+            z-index: 2100;
+            background: linear-gradient(180deg, #1d2630, #131920);
+            color: var(--panel-text);
+            border-left: 1px solid var(--panel-line);
+            box-shadow: -20px 0 50px rgba(0, 0, 0, 0.45);
+            transform: translateX(105%);
+            transition: transform 0.42s cubic-bezier(.2, .85, .2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor.open {
+            transform: none;
+        }
+
+        .ed-head {
+            padding: 1.2rem 1.3rem 0.9rem;
+            border-bottom: 1px solid var(--panel-line);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+
+        .ed-badge {
+            flex: none;
+            min-width: 52px;
+            height: 52px;
+            padding: 0 0.5rem;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            background: rgba(143, 211, 255, 0.1);
+            border: 1px solid var(--panel-line);
+            color: var(--ice);
+        }
+
+        .ed-title {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ed-title h3 {
+            font-size: 1.1rem;
+        }
+
+        .ed-title p {
+            font-size: 0.8rem;
+            color: var(--panel-muted);
+        }
+
+        .ed-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.1rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--panel-muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9px;
+            color: var(--panel-text);
+            font-size: 0.95rem;
+            transition: border-color 0.2s, background 0.2s;
+            color-scheme: dark;
+        }
+
+        .field textarea {
+            min-height: 84px;
+            resize: vertical;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: var(--ice);
+            background: rgba(143, 211, 255, 0.06);
+        }
+
+        .field.invalid input {
+            border-color: #ff6b6b;
+            animation: shake 0.35s;
+        }
+
+        @keyframes shake {
+
+            25%,
+            75% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+        }
+
+        .swatches,
+        .statuses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 45%, white) 0 15%, var(--c) 50%, color-mix(in srgb, var(--c) 65%, black));
+            transition: transform 0.15s;
+        }
+
+        .swatch:hover {
+            transform: scale(1.12);
+        }
+
+        .swatch.on {
+            border-color: var(--pure-white);
+            box-shadow: 0 0 0 2px var(--c);
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: none;
+            color: var(--panel-text);
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .status-chip i {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--c);
+        }
+
+        .status-chip.on {
+            border-color: var(--c);
+            background: color-mix(in srgb, var(--c) 20%, transparent);
+        }
+
+        .ed-meta {
+            font-size: 0.78rem;
+            color: var(--panel-muted);
+        }
+
+        .ed-foot {
+            padding: 0.9rem 1.3rem calc(0.9rem + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--panel-line);
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .ed-foot .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: var(--panel-text);
+        }
+
+        .ed-foot .btn:hover {
+            border-color: var(--ice);
+            color: var(--ice);
+        }
+
+        .ed-foot .btn.primary {
+            flex: 1;
+            background: var(--muted-blue);
+            border-color: var(--muted-blue);
+            color: var(--pure-white);
+        }
+
+        .ed-foot .btn.danger {
+            color: #ff8a8a;
+        }
+
+        .ed-foot .btn.danger.armed {
+            background: #c43c3c;
+            border-color: #c43c3c;
+            color: #fff;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1.5rem;
+            transform: translate(-50%, calc(100% + 2rem));
+            background: #0b1016;
+            color: #fff;
+            padding: 0.7rem 1.1rem;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            z-index: 3000;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            transition: transform 0.35s cubic-bezier(.2, .9, .3, 1.2);
+            max-width: calc(100vw - 2rem);
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0);
+        }
+
+        .toast.err {
+            background: #8f2424;
+        }
+
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .page {
+                padding-top: 5.5rem;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+
+            .contents {
+                width: 100%;
+            }
+
+            .viewer-body {
+                padding: 1rem;
+            }
+
+            .editor {
+                top: auto;
+                bottom: 0;
+                height: auto;
+                max-height: 86dvh;
+                width: 100%;
+                border-left: 0;
+                border-top: 1px solid var(--panel-line);
+                border-radius: 18px 18px 0 0;
+                transform: translateY(105%);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="container"><a href="index.html" class="logo">Scientific Tools</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown"><a href="#" class="dropbtn">Tools ▾</a>
+                    <div class="dropdown-content"><a href="gelelectrophoresis.html">Gel Analysis</a><a
+                            href="sequencer.html">Sequencer</a><a href="calculations.html">Calculations</a><a
+                            href="size_exclusion_graphing.html">Size Exclusion Graphing</a><a
+                            href="timing.html">Timing</a><a href="fileconversions.html">File Conversions</a><a
+                            href="scheduling.html">Scheduling</a><a href="pulldownassay.html">Pulldown Assay</a><a
+                            href="storage.html">Storage</a></div>
+                </li>
+            </ul>
+            <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"
+                aria-controls="mobileNav">
+                <span></span><span></span><span></span>
+            </button>
+        </nav>
+        <div class="mobile-nav" id="mobileNav">
+            <a href="index.html">Home</a>
+            <div class="mobile-nav-label">Tools</div>
+            <a href="gelelectrophoresis.html">Gel Analysis</a>
+            <a href="sequencer.html">FASTQ Analyzer</a>
+            <a href="calculations.html">Calculations</a>
+            <a href="size_exclusion_graphing.html">Size Exclusion Graphing</a>
+            <a href="timing.html">Timing</a>
+            <a href="fileconversions.html">File Conversions</a>
+            <a href="scheduling.html">Scheduling</a>
+            <a href="pulldownassay.html">Pulldown Assay</a>
+            <a href="storage.html">Storage</a>
+        </div>
+    </header>
+
+    <main class="page container">
+        <div class="page-head">
+            <div>
+                <h1>Cold Storage</h1>
+                <p>Tubes live in the −80 °C freezer, cryo-EM pucks in the LN₂ dewar. Open either one, pull out a rack or puck, then click a tube or grid to see or edit it.</p>
+            </div>
+            <div class="head-right">
+                <label class="user-pill" id="userPill" title="Saved in this browser. Everything you add or change is tagged with this name."><span aria-hidden="true">👤</span><input id="userName" maxlength="40" placeholder="Add your name" autocomplete="name" aria-label="Your name"></label>
+                <div class="sync-pill" id="syncPill" data-state="connecting"><span class="dot"></span><span
+                    id="syncText">Connecting…</span></div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="search">
+                <input id="search" type="search" placeholder="Find a tube, grid, person or note…" autocomplete="off"
+                    aria-label="Search storage">
+                <div class="results" id="results" role="listbox"></div>
+            </div>
+            <button class="btn primary" id="doorBtn">Open door</button>
+            <button class="btn primary" id="dewarBtn">Open dewar</button>
+            <button class="btn" id="exportBtn" title="Download everything as JSON">Export</button>
+        </div>
+
+        <div class="stage" id="stage">
+            <div class="scene">
+                <div class="unit unit-freezer" id="unitFreezer">
+                    <div class="freezer-wrap">
+                        <div class="freezer" id="freezer">
+                            <div class="cab-top"></div>
+                            <div class="cab-body">
+                                <div class="interior" id="interior" inert></div>
+                                <div class="door" id="door" role="button" tabindex="0" aria-label="Open freezer door">
+                                    <div class="door-face door-front">
+                                        <div class="door-sheen"></div>
+                                        <div class="plate">ULT <b>−80</b></div>
+                                        <div class="panel">
+                                            <div class="lcd" id="lcd"><span class="lcd-temp"
+                                                    id="lcdTemp">-80.0</span><span class="lcd-unit">°C</span>
+                                                <div class="leds"><i class="led on"></i><i class="led"
+                                                        id="ledDoor"></i><i class="led" id="ledAlarm"></i></div>
+                                            </div>
+                                        </div>
+                                        <div class="badge">❄</div>
+                                        <div class="sticker">
+                                            <div class="st-title">Lab −80 °C</div>
+                                            <div class="st-sub" id="stickerSub">0 tubes</div>
+                                        </div>
+                                        <div class="handle"></div>
+                                        <div class="hinge h1"></div>
+                                        <div class="hinge h2"></div>
+                                        <div class="hinge h3"></div>
+                                        <div class="hint">Click to open</div>
+                                    </div>
+                                    <div class="door-face door-back"></div>
+                                    <div class="door-edge"></div>
+                                </div>
+                            </div>
+                            <div class="cab-base">
+                                <div class="grille"></div>
+                                <div class="underglow"></div><i class="caster l"></i><i class="caster r"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="unit-cap"><b>−80 °C Freezer</b><span id="freezerSub">Tubes in 9×9 boxes</span></div>
+                </div>
+
+                <div class="unit unit-dewar" id="unitDewar">
+                    <div class="dewar-wrap">
+                        <div class="dewar" id="dewar">
+                            <div class="dw-glow"></div>
+                            <div class="dw-neck-back" id="dewarNeck"></div>
+                            <div class="cane-window">
+                                <div class="cane" id="cane" inert></div>
+                            </div>
+                            <div class="dw-neck-front"></div>
+                            <div class="dw-lip"></div>
+                            <i class="dw-handle l"></i><i class="dw-handle r"></i>
+                            <div class="dw-body" id="dewarBody">
+                                <div class="dw-frost"></div>
+                                <div class="dw-band">
+                                    <div class="dw-lcd">−196 °C</div>
+                                    <div class="dw-name">LN<sub>2</sub></div>
+                                    <div class="dw-level"><i></i></div>
+                                </div>
+                                <div class="hint dw-hint">Click to open</div>
+                            </div>
+                            <div class="dw-base"><i class="dw-caster l"></i><i class="dw-caster c"></i><i
+                                    class="dw-caster r"></i></div>
+                            <div class="dw-lid" id="dewarLid" role="button" tabindex="0" aria-label="Open dewar">
+                                <span class="lid-plug"></span><span class="lid-cap"></span><span
+                                    class="lid-handle"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="unit-cap"><b>LN₂ Dewar</b><span id="dewarSub">Cryo-EM pucks</span></div>
+                </div>
+            </div>
+            <canvas class="fog" id="fog" aria-hidden="true"></canvas>
+        </div>
+
+<div class="legend">
+            <span>−80 °C freezer · 16 pull-out racks, each 6 high × 4 deep · 9×9 boxes</span>
+            <span>LN₂ dewar · cryo-EM pucks, 12 positions for 4- or 12-grid boxes</span>
+        </div>
+
+    </main>
+
+    <div class="overlay" id="overlay" aria-hidden="true">
+        <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="titleInput">
+            <div class="viewer-head">
+                <button class="icon-btn" id="backBtn" aria-label="Back" hidden>←</button>
+                <div class="vh-main">
+                    <div class="crumbs" id="crumbs"></div>
+                    <input class="title-input" id="titleInput" maxlength="60" aria-label="Name">
+                </div>
+                <button class="icon-btn" id="closeBtn" aria-label="Close">✕</button>
+            </div>
+            <div class="viewer-body" id="viewerBody"></div>
+            <div class="chooser" id="chooser" hidden></div>
+        </div>
+    </div>
+
+    <aside class="editor" id="editor" aria-hidden="true">
+        <div class="ed-head">
+            <div class="ed-badge" id="edBadge">A1</div>
+            <div class="ed-title">
+                <h3 id="edTitle">Empty position</h3>
+                <p id="edPath"></p>
+            </div>
+            <button class="icon-btn" id="edClose" aria-label="Close editor">✕</button>
+        </div>
+        <form class="ed-body" id="edForm" autocomplete="off"></form>
+        <div class="ed-foot">
+            <button class="btn danger" id="edClear" type="button">Clear</button>
+            <button class="btn" id="edCancel" type="button">Cancel</button>
+            <button class="btn primary" id="edSave" type="button">Save</button>
+        </div>
+    </aside>
+
+    <div class="tip" id="tip"></div>
+    <div class="toast" id="toast"></div>
+    <datalist id="owners"></datalist>
+
+    <script type="module">
+        // =====================================================================
+        //  Firebase config: paste yours here (Firebase console → Project
+        //  settings → Your apps → SDK setup and configuration → Config).
+        //  These values are meant to be public; access is controlled by the
+        //  Firestore rules in firestore.rules.
+        // =====================================================================
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDlWLTUglhHviw0EQPMrqUYJ5yuq56Kqo8",
+            authDomain: "labbox-2d710.firebaseapp.com",
+            projectId: "labbox-2d710",
+            storageBucket: "labbox-2d710.firebasestorage.app",
+            messagingSenderId: "1050711825275",
+            appId: "1:1050711825275:web:856b01be44d47335017bde"
+        };
+        const COLLECTION = 'freezer';
+        const FIREBASE_VERSION = '13.4.0';
+
+        // ===== Freezer layout =====
+        const LAYOUT = { shelves: [{ racks: 4 }, { racks: 4 }, { racks: 4 }, { racks: 4 }] };
+        // Every rack pulls out and holds `levels` boxes top to bottom, `depth` boxes front to back.
+        // Box n sits at level ((n - 1) % levels) + 1 of column floor((n - 1) / levels) + 1, so the
+        // boxes that already existed (1-4) stay at the front of their rack.
+        const RACK = { levels: 6, depth: 4 };
+        const RACK_BOXES = RACK.levels * RACK.depth;
+        // Pucks live in the LN2 dewar. Their ids keep the old "S5" prefix (they used to sit on
+        // shelf 5 of the freezer) so grids that are already saved keep resolving.
+        const DEWAR = { shelf: 5, pucks: 4 };
+        const ROWS = 'ABCDEFGHI';
+        const COLS = 9;
+        const BOX_CAP = ROWS.length * COLS;
+        const PUCK_POSITIONS = 12;
+        const GRID_SLOTS = 4;
+        const PUCK_CAP = PUCK_POSITIONS * GRID_SLOTS;
+
+        const TUBE_TYPES = ['Plasmid DNA', 'Protein', 'Glycerol stock', 'Cells', 'Antibody', 'RNA', 'Primer / oligo', 'Other'];
+        const TYPE_COLORS = {
+            'Plasmid DNA': '#3d9be0', 'Protein': '#e05252', 'Glycerol stock': '#e8c547', 'Cells': '#4caf6a',
+            'Antibody': '#7a5ce0', 'RNA': '#f08c3a', 'Primer / oligo': '#d55aa8', 'Other': '#e9eef2'
+        };
+        const CAP_COLORS = ['#e05252', '#f08c3a', '#e8c547', '#4caf6a', '#2bb3a8', '#3d9be0', '#7a5ce0', '#d55aa8', '#e9eef2', '#5a6470'];
+        const GRID_TYPES = ['Quantifoil Cu R1.2/1.3', 'Quantifoil Cu R2/1', 'Quantifoil Au R1.2/1.3', 'UltrAuFoil R1.2/1.3', 'C-flat Cu', 'Lacey carbon', 'Graphene oxide', 'Other'];
+        // grid boxes come as a 4-grid pin box or a 12-grid radial box, in the usual plastic colours
+        const BOX_COLORS = ['#8a8f96', '#2b3fb8', '#3d9be0', '#f2c81e', '#4caf3a', '#8e44ad', '#a0673c', '#1c1c1e', '#f47b20', '#f1f1ef', '#ee3d96', '#e03a2a'];
+        const GRID_STATUS = [
+            ['unscreened', 'Not screened', '#9aa5b1'],
+            ['good', 'Good ice', '#2ea66f'],
+            ['thin', 'Thin ice', '#3b8fd9'],
+            ['thick', 'Thick ice', '#e0a030'],
+            ['collected', 'Data collected', '#9b6cf0'],
+            ['bad', 'Bad / discard', '#d64545']
+        ];
+        const STATUS = Object.fromEntries(GRID_STATUS.map(([k, l, c]) => [k, { label: l, color: c }]));
+
+        // ===== Helpers =====
+        const $ = s => document.querySelector(s);
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const wait = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const pad2 = n => String(n).padStart(2, '0');
+        const today = () => new Date().toISOString().slice(0, 10);
+
+        // ===== Who is using the page =====
+        // The name is remembered in this browser and stamped (as `by`) on everything saved from it.
+        const USER_KEY = 'scitools-user';
+        let userName = (localStorage.getItem(USER_KEY) || '').trim();
+        {
+            const input = $('#userName'), pill = $('#userPill');
+            input.value = userName;
+            pill.classList.toggle('unset', !userName);
+            const commit = () => {
+                const v = input.value.trim().slice(0, 40);
+                input.value = v;
+                if (v === userName) return;
+                userName = v;
+                if (v) localStorage.setItem(USER_KEY, v); else localStorage.removeItem(USER_KEY);
+                pill.classList.toggle('unset', !v);
+                toast(v ? `Your changes will be tagged “${v}”` : 'Name cleared');
+            };
+            input.addEventListener('change', commit);
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+        }
+
+        const rackId = (s, r) => `S${s}-R${r}`;
+        const boxId = (s, r, d) => `S${s}-R${r}-D${d}`;
+        const puckId = (s, p) => `S${s}-P${p}`;
+        const gboxId = (pid, b) => `${pid}-B${pad2(b)}`;
+        const gridId = (gid, n) => `${gid}-G${n}`;
+        const parentOf = id => id.slice(0, id.lastIndexOf('-'));
+        const RE_TUBE = /^S(\d+)-R(\d+)-D(\d+)-([A-Z])(\d+)$/;
+        const RE_BOX = /^S(\d+)-R(\d+)-D(\d+)$/;
+        const RE_RACK = /^S(\d+)-R(\d+)$/;
+        const RE_GRID = /^S(\d+)-P(\d+)-B(\d+)-G(\d+)$/;
+        const RE_GBOX = /^S(\d+)-P(\d+)-B(\d+)$/;
+        const RE_PUCK = /^S(\d+)-P(\d+)$/;
+
+        const label = id => store.get(id)?.label;
+        function pathText(id) {
+            let m;
+            if ((m = id.match(RE_TUBE))) {
+                const bl = label(parentOf(id)), rl = label(rackId(m[1], m[2]));
+                return `Shelf ${m[1]} · ${rl ? esc(rl) : 'Rack ' + m[2]} · ${bl ? esc(bl) : 'Box ' + m[3]} · ${m[4]}${m[5]}`;
+            }
+            if ((m = id.match(RE_GRID))) {
+                const pl = label(puckId(m[1], m[2]));
+                return `Dewar · ${pl ? esc(pl) : 'Puck ' + m[2]} · Box ${+m[3]} · Grid ${m[4]}`;
+            }
+            return id;
+        }
+        function tubeColor(d) {
+            return d?.color || TYPE_COLORS[d?.type] || '#3d9be0';
+        }
+        function gridMetal(d) {
+            const t = d?.gridType || '';
+            return /Au/.test(t) ? ['#ffe39a', '#c9a227'] : ['#f2b27a', '#b0662f'];
+        }
+        function fmtTime(t) {
+            if (!t) return '';
+            const d = typeof t === 'number' ? new Date(t) : t.toDate ? t.toDate() : null;
+            return d ? d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+        }
+
+        let toastTimer;
+        function toast(msg, err = false) {
+            const t = $('#toast');
+            t.textContent = msg;
+            t.classList.toggle('err', err);
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), err ? 4500 : 2200);
+        }
+
+        // ===== Sync status =====
+        function setSync(state, detail) {
+            const pill = $('#syncPill');
+            pill.dataset.state = state;
+            const text = {
+                live: 'Live · shared', connecting: 'Connecting…', offline: 'Offline · will sync',
+                error: 'Sync error', local: 'Local only'
+            }[state];
+            $('#syncText').textContent = text;
+            pill.title = {
+                live: 'Changes save to Firebase and appear for everyone instantly.',
+                connecting: 'Connecting to Firebase…',
+                offline: 'No connection. Edits are kept and will sync when you are back online.',
+                error: 'Firebase refused the connection: ' + (detail || '') + '. Check the Firestore rules.',
+                local: 'Saved in this browser only. Add a Firebase config to share with everyone.'
+            }[state];
+        }
+
+        // ===== Data store (Firestore with localStorage fallback) =====
+        const LOCAL_KEY = 'scitools-freezer-v1';
+        const store = {
+            mode: 'local',
+            data: new Map(),
+            subs: new Set(),
+            fb: null,
+            get(id) { return this.data.get(id); },
+            emit() { this.subs.forEach(f => f()); },
+            async init() {
+                const cfg = FIREBASE_CONFIG;
+                if (cfg.apiKey && cfg.projectId) {
+                    try {
+                        const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+                        const [{ initializeApp }, fs] = await Promise.all([
+                            import(`${base}/firebase-app.js`),
+                            import(`${base}/firebase-firestore.js`)
+                        ]);
+                        const db = fs.getFirestore(initializeApp(cfg));
+                        this.fb = { db, ...fs };
+                        this.mode = 'firebase';
+                        setSync('connecting');
+                        fs.onSnapshot(fs.collection(db, COLLECTION), { includeMetadataChanges: true }, snap => {
+                            const m = new Map();
+                            snap.forEach(d => m.set(d.id, d.data()));
+                            this.data = m;
+                            setSync(snap.metadata.fromCache ? 'offline' : 'live');
+                            this.emit();
+                        }, err => {
+                            console.error(err);
+                            setSync('error', err.code);
+                            toast('Firebase: ' + (err.code || err.message), true);
+                        });
+                        return;
+                    } catch (e) {
+                        console.error(e);
+                        toast('Could not load Firebase. Using local mode.', true);
+                    }
+                }
+                this.mode = 'local';
+                this.loadLocal();
+                setSync('local');
+                addEventListener('storage', e => {
+                    if (e.key === LOCAL_KEY) { this.loadLocal(); this.emit(); }
+                });
+                this.emit();
+            },
+            loadLocal() {
+                try { this.data = new Map(Object.entries(JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'))); }
+                catch { this.data = new Map(); }
+            },
+            saveLocal() {
+                localStorage.setItem(LOCAL_KEY, JSON.stringify(Object.fromEntries(this.data)));
+            },
+            set(id, obj) {
+                const clean = Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== '' && v != null));
+                if (userName) clean.by = userName; else delete clean.by;
+                if (this.mode === 'firebase') {
+                    const { db, doc, setDoc, serverTimestamp } = this.fb;
+                    setDoc(doc(db, COLLECTION, id), { ...clean, updatedAt: serverTimestamp() })
+                        .catch(e => toast('Save failed: ' + (e.code || e.message), true));
+                } else {
+                    this.data.set(id, { ...clean, updatedAt: Date.now() });
+                    this.saveLocal();
+                    this.emit();
+                }
+            },
+            remove(id) {
+                if (this.mode === 'firebase') {
+                    const { db, doc, deleteDoc } = this.fb;
+                    deleteDoc(doc(db, COLLECTION, id))
+                        .catch(e => toast('Delete failed: ' + (e.code || e.message), true));
+                } else {
+                    this.data.delete(id);
+                    this.saveLocal();
+                    this.emit();
+                }
+            }
+        };
+
+        // counts of filled tubes/grids per container
+        let counts = new Map();
+        function reindex() {
+            counts = new Map();
+            const inc = k => counts.set(k, (counts.get(k) || 0) + 1);
+            for (const [id, d] of store.data) {
+                if (d.kind === 'tube') { const b = parentOf(id); inc(b); inc(parentOf(b)); }
+                else if (d.kind === 'grid') { const gb = parentOf(id); inc(gb); inc(parentOf(gb)); }
+            }
+        }
+
+        // ===== Build freezer interior & dewar cane =====
+        const interior = $('#interior');
+        const cane = $('#cane');
+        function buildInterior() {
+            let h = '<div class="frost"></div><div class="beam"></div><div class="lamp"></div><i class="led-strip l"></i><i class="led-strip r"></i>';
+            let ri = 0;
+            LAYOUT.shelves.forEach((sh, i) => {
+                const s = i + 1;
+                h += `<div class="shelf"><span class="shelf-tag">${s}</span><div class="racks" style="--n:${sh.racks}">`;
+                for (let r = 1; r <= sh.racks; r++) {
+                    h += `<button class="rack" data-rack="${rackId(s, r)}" style="--ri:${ri++}" aria-label="Shelf ${s}, rack ${r}">
+                        <span class="rack-top"></span></button>`;
+                }
+                h += '</div><div class="shelf-plate"></div></div>';
+            });
+            interior.innerHTML = h;
+        }
+        function buildCane() {
+            let h = '<span class="cane-rod"></span><span class="cane-grip"></span>';
+            for (let p = 1; p <= DEWAR.pucks; p++) {
+                h += `<button class="puck" data-puck="${puckId(DEWAR.shelf, p)}" style="--p:${p - 1}" aria-label="Dewar, puck ${p}">
+                    <span class="puck-body"><span class="p-label"></span><span class="p-row"><span class="p-meter"><i></i></span><span class="p-n"></span></span></span><span class="puck-top"></span></button>`;
+            }
+            cane.innerHTML = h;
+        }
+
+        let matchSet = new Set();
+        function updateFront() {
+            interior.querySelectorAll('.rack').forEach(el => {
+                const id = el.dataset.rack;
+                const n = counts.get(id) || 0;
+                const num = id.split('-R')[1];
+                const name = label(id);
+                el.querySelector('.rack-top').textContent = name || `Rack ${num}`;
+                el.classList.toggle('match', matchSet.has(id));
+                el.title = `${name || 'Rack ' + num} · ${n} tube${n === 1 ? '' : 's'} · click to pull out`;
+            });
+            cane.querySelectorAll('.puck').forEach(el => {
+                const id = el.dataset.puck;
+                const n = counts.get(id) || 0;
+                const name = label(id) || `Puck ${id.split('-P')[1]}`;
+                el.querySelector('.p-label').textContent = name;
+                el.querySelector('.p-meter i').style.width = Math.min(100, n / PUCK_CAP * 100) + '%';
+                el.querySelector('.p-n').textContent = n;
+                el.classList.toggle('match', matchSet.has(id));
+                el.title = `${name} · ${n} grid${n === 1 ? '' : 's'}`;
+            });
+            let tubes = 0, grids = 0;
+            for (const d of store.data.values()) {
+                if (d.kind === 'tube') tubes++;
+                else if (d.kind === 'grid') grids++;
+            }
+            const tubeText = `${tubes} tube${tubes === 1 ? '' : 's'}`;
+            const boxes = LAYOUT.shelves.reduce((a, s) => a + s.racks * RACK_BOXES, 0);
+            $('#stickerSub').textContent = tubeText;
+            $('#freezerSub').textContent = `${tubeText} · ${boxes} boxes`;
+            $('#dewarSub').textContent = `${grids} grid${grids === 1 ? '' : 's'} · ${DEWAR.pucks} pucks`;
+        }
+
+        // ===== Cold fog (one canvas over the whole stage) =====
+        const stageEl = $('#stage');
+        const rnd = (a, b) => a + Math.random() * (b - a);
+        const fog = (() => {
+            const cv = $('#fog');
+            const ctx = cv.getContext('2d');
+            const SCALE = 0.5;          // fog is soft, so half resolution is plenty
+            const MAX = 420;
+            const sprite = document.createElement('canvas');
+            sprite.width = sprite.height = 64;
+            {
+                const g = sprite.getContext('2d');
+                const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+                gr.addColorStop(0, 'rgba(232,246,255,1)');
+                gr.addColorStop(0.45, 'rgba(226,243,255,0.42)');
+                gr.addColorStop(1, 'rgba(226,243,255,0)');
+                g.fillStyle = gr;
+                g.fillRect(0, 0, 64, 64);
+            }
+            let parts = [], raf = 0, last = 0, W = 0, H = 0;
+            const emitters = new Set();
+            function resize() {
+                W = stageEl.clientWidth;
+                H = stageEl.clientHeight;
+                cv.width = Math.max(1, Math.round(W * SCALE));
+                cv.height = Math.max(1, Math.round(H * SCALE));
+            }
+            new ResizeObserver(resize).observe(stageEl);
+            function kick() {
+                if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+            }
+            function tick(now) {
+                const dt = Math.min(0.05, (now - last) / 1000);
+                last = now;
+                for (const e of emitters) e(dt);
+                ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+                ctx.clearRect(0, 0, W, H);
+                for (let i = parts.length - 1; i >= 0; i--) {
+                    const p = parts[i];
+                    p.age += dt;
+                    if (p.age >= p.life) { parts.splice(i, 1); continue; }
+                    p.vy += p.g * dt;
+                    const k = Math.exp(-p.drag * dt);
+                    p.vx *= k;
+                    p.vy *= k;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    if (p.y > p.floor) {            // cold fog pools and creeps along the floor
+                        p.y = p.floor;
+                        p.vy = 0;
+                        p.down = true;
+                        p.vx += (p.vx >= 0 ? 1 : -1) * p.spread * dt;
+                    }
+                    p.r += p.grow * dt;
+                    const t = p.age / p.life;
+                    ctx.globalAlpha = p.a * Math.min(1, p.age / 0.35) * Math.pow(1 - t, 1.4);
+                    const ry = p.down ? p.r * 0.5 : p.r;
+                    ctx.drawImage(sprite, p.x - p.r, p.y - ry * (p.down ? 1.5 : 1), p.r * 2, ry * 2);
+                }
+                raf = (parts.length || emitters.size) ? requestAnimationFrame(tick) : 0;
+            }
+            function rect(el) {
+                const s = stageEl.getBoundingClientRect(), r = el.getBoundingClientRect();
+                return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
+            }
+            return {
+                rect,
+                floorOf(el) { const r = rect(el); return r.y + r.h + 10; },
+                spawn(p) {
+                    if (reduced || parts.length >= MAX) return;
+                    parts.push({ age: 0, g: 0, drag: 0.5, grow: 10, spread: 0, floor: Infinity, ...p });
+                    kick();
+                },
+                // call fn `rate` times a second for `dur` seconds after `delay` ms; returns a stop function
+                stream(fn, rate, dur = Infinity, delay = 0) {
+                    if (reduced) return () => { };
+                    let t = -delay / 1000, acc = 0;
+                    const e = dt => {
+                        t += dt;
+                        if (t < 0) return;
+                        if (t > dur) return void emitters.delete(e);
+                        acc += rate * dt;
+                        while (acc >= 1) { acc--; fn(); }
+                    };
+                    emitters.add(e);
+                    kick();
+                    return () => emitters.delete(e);
+                },
+                puffAt(el, n = 10) {
+                    const r = rect(el);
+                    for (let i = 0; i < n; i++) {
+                        this.spawn({
+                            x: rnd(r.x, r.x + r.w), y: rnd(r.y, r.y + r.h), vx: rnd(-30, 30), vy: rnd(5, 35),
+                            g: 40, drag: 1, r: rnd(10, 22), grow: rnd(14, 26), life: rnd(1, 2.2), a: rnd(0.08, 0.18)
+                        });
+                    }
+                }
+            };
+        })();
+
+        // ===== Freezer door =====
+        const freezer = $('#freezer');
+        const door = $('#door');
+        let doorOpen = false, openedAt = 0, stopDoorFog = null;
+
+        function freezerFog(burst) {
+            const r = fog.rect(interior);
+            fog.spawn({
+                x: rnd(r.x, r.x + r.w),
+                y: burst ? rnd(r.y, r.y + r.h) : rnd(r.y + r.h * 0.6, r.y + r.h),
+                vx: rnd(-30, 45), vy: rnd(5, 45), g: 70, drag: 0.7,
+                r: rnd(0.06, 0.14) * r.w, grow: rnd(10, 26), life: rnd(2.4, 5),
+                a: burst ? rnd(0.12, 0.26) : rnd(0.08, 0.16),
+                floor: fog.floorOf(freezer), spread: 40
+            });
+        }
+
+        function setDoor(open) {
+            if (open === doorOpen) return Promise.resolve();
+            doorOpen = open;
+            freezer.classList.toggle('open', open);
+            $('#unitFreezer').classList.toggle('is-open', open);
+            interior.inert = !open;
+            door.setAttribute('aria-label', open ? 'Close freezer door' : 'Open freezer door');
+            $('#doorBtn').textContent = open ? 'Close door' : 'Open door';
+            $('#ledDoor').classList.toggle('on', open);
+            stopDoorFog?.();
+            stopDoorFog = null;
+            if (open) {
+                openedAt = Date.now();
+                freezer.classList.add('revealing');
+                setTimeout(() => freezer.classList.remove('revealing'), 2000);
+                const burst = fog.stream(() => freezerFog(true), 90, 0.8, 250);
+                const drift = fog.stream(() => freezerFog(false), 12, Infinity, 1000);
+                stopDoorFog = () => { burst(); drift(); };
+            }
+            return wait(open ? 900 : 400);
+        }
+
+        const onActivate = (el, fn) => {
+            el.addEventListener('click', fn);
+            el.addEventListener('keydown', e => {
+                if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fn(); }
+            });
+        };
+        onActivate(door, () => setDoor(!doorOpen));
+        $('#doorBtn').addEventListener('click', () => setDoor(!doorOpen));
+
+        let temp = -80.1;
+        setInterval(() => {
+            if (doorOpen) temp = Math.min(-55, temp + 0.18 + Math.random() * 0.1);
+            else temp += (-80 - temp) * 0.12 + (Math.random() - 0.5) * 0.15;
+            $('#lcdTemp').textContent = temp.toFixed(1);
+            const warm = temp > -70;
+            $('#lcd').classList.toggle('warn', warm);
+            $('#ledAlarm').classList.toggle('alarm', doorOpen && Date.now() - openedAt > 60000);
+        }, 1000);
+
+        // ===== Dewar lid & puck cane =====
+        const dewar = $('#dewar');
+        const dewarLid = $('#dewarLid');
+        const dewarNeck = $('#dewarNeck');
+        let dewarOpen = false, stopDewarFog = null;
+
+        function dewarFog(burst) {
+            const r = fog.rect(dewarNeck);
+            const side = Math.random() < 0.5 ? -1 : 1;
+            fog.spawn({
+                x: r.x + r.w / 2 + rnd(-0.35, 0.35) * r.w, y: r.y + r.h * 0.5,
+                vx: side * rnd(10, burst ? 150 : 80), vy: -rnd(burst ? 40 : 15, burst ? 150 : 60),
+                g: 120, drag: 0.9, r: rnd(0.12, 0.26) * r.w, grow: rnd(8, 22), life: rnd(3.5, 6.5),
+                a: burst ? rnd(0.14, 0.28) : rnd(0.09, 0.18),
+                floor: fog.floorOf(dewar), spread: 45
+            });
+        }
+
+        function setDewar(open) {
+            if (open === dewarOpen) return Promise.resolve();
+            dewarOpen = open;
+            dewar.classList.toggle('open', open);
+            dewar.classList.toggle('closing', !open);
+            $('#unitDewar').classList.toggle('is-open', open);
+            cane.inert = !open;
+            dewarLid.setAttribute('aria-label', open ? 'Close dewar' : 'Open dewar');
+            $('#dewarBtn').textContent = open ? 'Close dewar' : 'Open dewar';
+            stopDewarFog?.();
+            stopDewarFog = null;
+            if (open) {
+                const burst = fog.stream(() => dewarFog(true), 95, 0.9, 420);
+                const boil = fog.stream(() => dewarFog(false), 20, Infinity, 1300);
+                stopDewarFog = () => { burst(); boil(); };
+            }
+            return wait(open ? 1900 : 500);
+        }
+
+        onActivate(dewarLid, () => setDewar(!dewarOpen));
+        $('#dewarBody').addEventListener('click', () => setDewar(!dewarOpen));
+        $('#dewarBtn').addEventListener('click', () => setDewar(!dewarOpen));
+
+        // a closed dewar still breathes: the odd wisp escapes around the lid
+        let stageVisible = true;
+        new IntersectionObserver(es => { stageVisible = es[0].isIntersecting; }).observe(stageEl);
+        setInterval(() => {
+            if (dewarOpen || document.hidden || !stageVisible) return;
+            const r = fog.rect(dewarLid);
+            for (let i = 0; i < 2; i++) {
+                fog.spawn({
+                    x: r.x + r.w * rnd(0.15, 0.85), y: r.y + r.h * 0.5, vx: rnd(-8, 8), vy: -rnd(4, 14),
+                    g: 14, drag: 0.4, r: rnd(6, 12), grow: rnd(5, 9), life: rnd(2, 3.6), a: rnd(0.05, 0.1)
+                });
+            }
+        }, 1500);
+
+// ===== Viewer =====
+        const overlay = $('#overlay');
+        const viewer = $('#viewer');
+        const body = $('#viewerBody');
+        const titleInput = $('#titleInput');
+        let nav = [];          // stack of {type: 'box'|'puck'|'gbox', id}
+        let originEl = null;   // rack/puck the viewer came out of
+        let selectedId = null;
+        let hitIds = new Set();
+
+        function flip(origin, reverse) {
+            if (reduced || !origin) return Promise.resolve();
+            const to = viewer.getBoundingClientRect();
+            const from = origin.getBoundingClientRect();
+            const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+            const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+            const small = { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0.3 };
+            const big = { transform: 'none', opacity: 1 };
+            const anim = viewer.animate(reverse ? [big, small] : [small, big], {
+                duration: reverse ? 360 : 560,
+                easing: reverse ? 'cubic-bezier(.5,0,.75,0)' : 'cubic-bezier(.2,.9,.25,1)',
+                fill: 'forwards'
+            });
+            return anim.finished.then(() => anim.cancel());
+        }
+
+        async function openViewer(stack, origin) {
+            if (overlay.classList.contains('show')) {
+                if (originEl && originEl !== origin) originEl.classList.remove('out');
+                originEl = origin;
+                origin?.classList.add('out');
+                nav = stack;
+                renderView(true, true);
+                return;
+            }
+            nav = stack;
+            originEl = origin;
+            if (origin) {
+                origin.classList.add('pulling');
+                fog.puffAt(origin);
+                await wait(240);
+                origin.classList.remove('pulling');
+                origin.classList.add('out');
+            }
+            overlay.classList.add('show');
+            overlay.setAttribute('aria-hidden', 'false');
+            renderView(true);
+            flip(origin, false);
+            setTimeout(() => $('#closeBtn').focus({ preventScroll: true }), 50);
+        }
+
+        async function closeViewer() {
+            if (!overlay.classList.contains('show')) return;
+            closeEditor();
+            closeChooser();
+            hideTip();
+            overlay.classList.remove('show');
+            overlay.setAttribute('aria-hidden', 'true');
+            const o = originEl;
+            await flip(o, true);
+            if (o) {
+                o.classList.remove('out');
+                o.classList.add('slide-in');
+                setTimeout(() => o.classList.remove('slide-in'), 500);
+                o.focus({ preventScroll: true });
+            }
+            originEl = null;
+            nav = [];
+            body.innerHTML = '';
+        }
+
+        function goBack() {
+            if (choosing) return closeChooser();
+            if (editorOpen) return closeEditor();
+            if (nav.length > 1) { nav.pop(); selectedId = null; renderView(true, true); }
+            else closeViewer();
+        }
+
+        function crumbsFor(top) {
+            let m;
+            if ((m = top.id.match(RE_RACK))) return `<span>−80 °C</span>›<span>Shelf ${m[1]}</span>›<span>Rack ${m[2]}</span>`;
+            if ((m = top.id.match(RE_BOX))) {
+                const rl = label(rackId(m[1], m[2]));
+                return `<span>−80 °C</span>›<span>Shelf ${m[1]}</span>›<button data-crumb="rack">${rl ? esc(rl) : 'Rack ' + m[2]}</button>›<span>Box ${m[3]}</span>`;
+            }
+            if ((m = top.id.match(RE_PUCK))) return `<span>LN₂ dewar</span>›<span>Puck ${m[2]}</span>`;
+            if ((m = top.id.match(RE_GBOX))) {
+                const pl = label(puckId(m[1], m[2]));
+                return `<span>LN₂ dewar</span>›<button data-crumb="puck">${pl ? esc(pl) : 'Puck ' + m[2]}</button>›<span>Grid box ${+m[3]}</span>`;
+            }
+            return '';
+        }
+
+        function renderView(animate, swap = false) {
+            const top = nav[nav.length - 1];
+            if (!top) return;
+            $('#backBtn').hidden = nav.length < 2;
+            $('#crumbs').innerHTML = crumbsFor(top);
+            if (document.activeElement !== titleInput) titleInput.value = label(top.id) || '';
+            titleInput.placeholder = top.type === 'rack' ? `Rack ${top.id.split('-R')[1]} · click to name`
+                : top.type === 'box' ? `Box ${top.id.split('-D')[1]} · click to name`
+                : top.type === 'puck' ? `Puck ${top.id.split('-P')[1]} · click to name`
+                    : `Grid box ${+top.id.split('-B')[1]} · click to name`;
+            const scroll = body.scrollTop;
+            if (top.type === 'rack') body.innerHTML = rackHTML(top.id, animate);
+            else if (top.type === 'box') body.innerHTML = boxHTML(top.id, animate);
+            else if (top.type === 'puck') body.innerHTML = puckHTML(top.id, animate);
+            else body.innerHTML = gboxHTML(top.id, animate);
+            if (!animate) body.scrollTop = scroll;
+            if (swap && !reduced) {
+                body.classList.remove('swap');
+                void body.offsetWidth;
+                body.classList.add('swap');
+            }
+            markSelection();
+        }
+
+        function markSelection() {
+            body.querySelectorAll('[data-id]').forEach(el => {
+                el.classList.toggle('sel', el.dataset.id === selectedId);
+                el.classList.toggle('hit', hitIds.has(el.dataset.id));
+            });
+        }
+
+        function contentsRow(id, pos, d, dotColor) {
+            return `<li><button data-id="${id}" data-act="${d.kind === 'grid' ? 'grid' : 'tube'}">
+                <span class="pos">${pos}</span><span class="c-dot" style="background:${dotColor}"></span>
+                <span class="c-name">${esc(d.name)}</span><span class="c-owner">${esc(d.owner || '')}</span></button></li>`;
+        }
+
+        function rackHTML(rid, animate) {
+            let cells = '', i = 0;
+            const rows = [];
+            for (let lvl = 1; lvl <= RACK.levels; lvl++) {
+                for (let col = RACK.depth; col >= 1; col--) {   // door end (column 1) is drawn on the right
+                    const d = (col - 1) * RACK.levels + lvl;
+                    const id = `${rid}-D${d}`;
+                    const n = counts.get(id) || 0;
+                    const name = label(id);
+                    const has = n > 0 || !!name;
+                    cells += `<button class="rbox${has ? ' has' : ''}${matchSet.has(id) ? ' match' : ''}" data-id="${id}" data-act="box" style="--i:${i++}" aria-label="Box ${d}${name ? ', ' + esc(name) : ''}, ${n} tubes">
+                        <span class="rb-card"><span class="rb-name">${esc(name || 'Box ' + d)}</span><span class="rb-meta"><span class="rb-fill"><i style="width:${n / BOX_CAP * 100}%"></i></span><span class="rb-n">${n}</span></span></span></button>`;
+                    if (has) rows.push([d, `<li><button data-id="${id}" data-act="box"><span class="pos">#${d}</span><span class="c-name">${esc(name || 'Box ' + d)}</span><span class="c-owner">${n}/${BOX_CAP}</span></button></li>`]);
+                }
+            }
+            rows.sort((a, b) => a[0] - b[0]);
+            return `<div class="layout">
+                <div class="rackview${animate ? ' enter' : ''}"><span class="rv-handle"></span>
+                    <div class="rv-head"><span>◀ Back of freezer</span><span>Door end ▶</span></div>
+                    <div class="rv-grid" style="--cols:${RACK.depth}">${cells}</div>
+                    <div class="rv-foot">Rack pulled straight out · boxes slide out of its side</div></div>
+                <div class="contents"><h4><span>Boxes in use</span><span>${rows.length}/${RACK_BOXES}</span></h4>
+                ${rows.length ? `<ol>${rows.map(r => r[1]).join('')}</ol>` : '<p class="empty-note">This rack is empty. Click any box to open it and add tubes. Name the rack with the title above.</p>'}</div></div>`;
+        }
+
+        function boxHTML(bid, animate) {
+            let grid = '<span></span>';
+            for (let c = 1; c <= COLS; c++) grid += `<span class="lbl">${c}</span>`;
+            const rows = [];
+            let i = 0;
+            for (const r of ROWS) {
+                grid += `<span class="lbl">${r}</span>`;
+                for (let c = 1; c <= COLS; c++) {
+                    const id = `${bid}-${r}${c}`;
+                    const d = store.get(id);
+                    if (d) rows.push(contentsRow(id, r + c, d, tubeColor(d)));
+                    grid += `<button class="well${d ? ' filled' : ''}" data-id="${id}" data-act="tube" style="--i:${i++}${d ? `;--cap:${tubeColor(d)}` : ''}" aria-label="${r}${c}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="cap"></span>' : ''}</button>`;
+                }
+            }
+            const name = label(bid) || `Box ${bid.split('-D')[1]}`;
+            return `<div class="layout${animate ? ' enter' : ''}">
+                <div class="cryobox"><div class="box-grid">${grid}</div><div class="lid">${esc(name)}</div></div>
+                <div class="contents"><h4><span>Contents</span><span>${rows.length}/${BOX_CAP}</span></h4>
+                ${rows.length ? `<ol>${rows.join('')}</ol>` : '<p class="empty-note">This box is empty. Click any position to add a tube.</p>'}</div></div>`;
+        }
+
+        // a grid box counts as present once it has been chosen, named, or holds a grid
+        function gboxInfo(gid) {
+            const d = store.get(gid);
+            return { slots: d?.slots === 12 ? 12 : GRID_SLOTS, color: d?.color || '#5a6470', exists: !!d || (counts.get(gid) || 0) > 0 };
+        }
+        const slotAngle = (slots, g) => slots === 12 ? (g - 1) * 30 : (g - 1) * 90 - 45;
+
+        function puckHTML(pid, animate) {
+            let ring = '';
+            const rows = [];
+            for (let b = 1; b <= PUCK_POSITIONS; b++) {
+                const gid = gboxId(pid, b);
+                const n = counts.get(gid) || 0;
+                const { slots, color, exists: has } = gboxInfo(gid);
+                let dots = '';
+                if (has) {
+                    for (let g = 1; g <= slots; g++) {
+                        const gd = store.get(gridId(gid, g));
+                        dots += `<i class="gb-dot${gd ? ' on' : ''}" style="--a:${slotAngle(slots, g) + (slots === 12 ? 0 : 90)}deg${gd ? `;--st:${STATUS[gd.status || 'unscreened'].color}` : ''}"></i>`;
+                    }
+                } else {
+                    for (let g = 0; g < 4; g++) dots += `<i class="gb-dot" style="--a:${g * 90 + 45}deg"></i>`;
+                }
+                // positions 1-8 run clockwise round the outside, 9-12 round the middle
+                const inner = b > 8;
+                const ang = inner ? 45 + (b - 9) * 90 : 22.5 + (b - 1) * 45;
+                ring += `<button class="gbox${inner ? ' inner' : ''}${has ? ` has s${slots}` : ''}" data-id="${gid}" data-act="gbox" style="--a:${ang}deg;--i:${b}${has ? `;--bc:${color}` : ''}" aria-label="Position ${b}${has ? `, ${slots}-grid box, ${n} grids` : ', empty'}"><span class="gb-disc">${dots}</span><span class="gb-num">${b}</span></button>`;
+                if (has) rows.push(`<li><button data-id="${gid}" data-act="gbox"><span class="pos">#${b}</span><span class="c-dot" style="background:${color}"></span><span class="c-name">${esc(label(gid) || 'Grid box ' + b)}</span><span class="c-owner">${n}/${slots}</span></button></li>`);
+            }
+            const n = counts.get(pid) || 0;
+            return `<div class="layout">
+                <div class="puck-col"><div class="puck-disc${animate ? ' enter' : ''}">${ring}
+                    <i class="pk-hole"></i><i class="pk-pin l"></i><i class="pk-pin r"></i><i class="pk-screw c"></i><i class="pk-screw r"></i><i class="pk-lid"></i></div>
+                    <p class="puck-cap">Puck ${pid.split('-P')[1]} · ${n} grid${n === 1 ? '' : 's'} · click an empty position to add a grid box</p></div>
+                <div class="contents"><h4><span>Grid boxes</span><span>${rows.length}/${PUCK_POSITIONS}</span></h4>
+                ${rows.length ? `<ol>${rows.join('')}</ol>` : '<p class="empty-note">No grid boxes yet. Click a position on the puck to choose a 4-grid or 12-grid box for it.</p>'}</div></div>`;
+        }
+
+        function gboxHTML(gid, animate) {
+            const { slots: N, color } = gboxInfo(gid);
+            let slots = '';
+            const rows = [];
+            for (let g = 1; g <= N; g++) {
+                const id = gridId(gid, g);
+                const d = store.get(id);
+                let disc = '';
+                if (d) {
+                    const [m1, m2] = gridMetal(d);
+                    disc = `<span class="grid-disc" style="--m1:${m1};--m2:${m2};--st:${STATUS[d.status || 'unscreened'].color}"></span>`;
+                    rows.push(contentsRow(id, '#' + g, d, STATUS[d.status || 'unscreened'].color));
+                }
+                slots += `<button class="slot${d ? ' filled' : ''}" data-id="${id}" data-act="grid" style="--a:${slotAngle(N, g)}deg;--i:${g}" aria-label="Grid ${g}${d ? ': ' + esc(d.name) : ', empty'}">${disc}<span class="slot-n">${d ? '' : g}</span></button>`;
+            }
+            const legend = GRID_STATUS.map(([, l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
+            return `<div class="layout">
+                <div><div class="gridbox-big s${N}${animate ? ' enter' : ''}" style="--bc:${color}">${slots}<span class="gb-lid"></span><span class="gb-pin"></span></div>
+                <div class="status-legend">${legend}</div>
+                <div class="gbox-actions"><span>${N}-grid box · ${rows.length} in use</span><button class="btn-del${delArmed === gid ? ' armed' : ''}" data-act="delbox" data-id="${gid}">${delArmed === gid ? 'Click again to delete' : 'Delete grid box'}</button></div></div>
+                <div class="contents"><h4><span>Grids</span><span>${rows.length}/${N}</span></h4>
+                ${rows.length ? `<ol>${rows.join('')}</ol>` : '<p class="empty-note">Empty grid box. Click a slot to log the grid that is in it.</p>'}</div></div>`;
+        }
+
+        // ----- deleting a whole grid box (two clicks) -----
+        let delArmed = null, delTimer;
+        function deleteGridBox(gid) {
+            if (delArmed !== gid) {
+                delArmed = gid;
+                clearTimeout(delTimer);
+                delTimer = setTimeout(() => { delArmed = null; if (overlay.classList.contains('show')) renderView(false); }, 3000);
+                return renderView(false);
+            }
+            clearTimeout(delTimer);
+            delArmed = null;
+            closeEditor();
+            for (let g = 1; g <= 12; g++) if (store.get(gridId(gid, g))) store.remove(gridId(gid, g));
+            if (store.get(gid)) store.remove(gid);
+            toast('Grid box deleted');
+            if (nav.length > 1) { nav.pop(); selectedId = null; renderView(true, true); }
+        }
+
+        // ----- choosing a grid box for an empty puck position -----
+        const chooser = $('#chooser');
+        let choosing = null, chooseColor = BOX_COLORS[2];
+        function miniBox(n) {
+            let sl = '';
+            for (let g = 1; g <= n; g++) sl += `<i class="slot" style="--a:${slotAngle(n, g)}deg"></i>`;
+            return `<span class="gridbox-big s${n} mini" style="--bc:${chooseColor}">${sl}<span class="gb-lid"></span><span class="gb-pin"></span></span>`;
+        }
+        function openChooser(gid) {
+            choosing = gid;
+            chooser.innerHTML = `<div class="ch-card" role="dialog" aria-label="Choose a grid box">
+                <h3>Position ${+gid.split('-B')[1]} is empty</h3><p>Which grid box are you putting here?</p>
+                <div class="ch-opts">
+                    <button class="ch-opt" data-slots="4">${miniBox(4)}<b>4-grid box</b><small>Round box with a handling pin</small></button>
+                    <button class="ch-opt" data-slots="12">${miniBox(12)}<b>12-grid box</b><small>Radial box, 12 grids round a hub</small></button>
+                </div>
+                <div class="ch-label">Box colour</div>
+                <div class="swatches">${BOX_COLORS.map(c => `<button type="button" class="swatch${c === chooseColor ? ' on' : ''}" data-color="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+                <button class="ch-cancel" data-cancel>Cancel</button></div>`;
+            chooser.hidden = false;
+            chooser.querySelector('.ch-opt').focus({ preventScroll: true });
+        }
+        function closeChooser() {
+            choosing = null;
+            chooser.hidden = true;
+            chooser.innerHTML = '';
+        }
+        chooser.addEventListener('click', e => {
+            const sw = e.target.closest('.swatch');
+            if (sw) {
+                chooseColor = sw.dataset.color;
+                chooser.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === sw));
+                chooser.querySelectorAll('.gridbox-big').forEach(x => x.style.setProperty('--bc', chooseColor));
+                return;
+            }
+            const opt = e.target.closest('.ch-opt');
+            if (opt && choosing) {
+                const id = choosing;
+                const box = { kind: 'gbox', slots: +opt.dataset.slots, color: chooseColor };
+                store.data.set(id, box);        // show it straight away; the saved copy follows
+                store.set(id, box);
+                closeChooser();
+                selectedId = null;
+                nav.push({ type: 'gbox', id });
+                return renderView(true, true);
+            }
+            if (e.target === chooser || e.target.closest('[data-cancel]')) closeChooser();
+        });
+
+        body.addEventListener('click', e => {
+            const el = e.target.closest('[data-act]');
+            if (!el) return;
+            const { act, id } = el.dataset;
+            if (act === 'delbox') return deleteGridBox(id);
+            if (act === 'gbox' && el.classList.contains('gbox') && !el.classList.contains('has')) { hideTip(); return openChooser(id); }
+            if (act === 'gbox' || act === 'box') {
+                if (body.querySelector('.rbox.pulling')) return;
+                hideTip();
+                selectedId = null;
+                const go = () => { nav.push({ type: act, id }); renderView(true, true); };
+                // a box slides out of the side of the rack before its lid comes off
+                if (el.classList.contains('rbox')) { el.classList.add('pulling'); wait(280).then(go); }
+                else go();
+            } else {
+                openEditor(id, act);
+            }
+        });
+        $('#crumbs').addEventListener('click', e => {
+            if (e.target.closest('[data-crumb]')) goBack();
+        });
+        $('#backBtn').addEventListener('click', goBack);
+        $('#closeBtn').addEventListener('click', closeViewer);
+        overlay.addEventListener('click', e => { if (e.target === overlay) closeViewer(); });
+
+        function saveTitle() {
+            const top = nav[nav.length - 1];
+            if (!top) return;
+            const v = titleInput.value.trim();
+            if (v === (label(top.id) || '')) return;
+            const { updatedAt, label: _old, ...rest } = store.get(top.id) || {};
+            const keep = Object.keys(rest).some(k => k !== 'kind');
+            if (v || keep) store.set(top.id, { ...rest, kind: top.type, label: v });
+            else store.remove(top.id);
+            toast(v ? `Renamed to “${v}”` : 'Name cleared');
+        }
+        titleInput.addEventListener('blur', saveTitle);
+        titleInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); titleInput.blur(); }
+            if (e.key === 'Escape') { e.stopPropagation(); titleInput.value = label(nav[nav.length - 1]?.id) || ''; titleInput.blur(); }
+        });
+
+        interior.addEventListener('click', e => {
+            const rk = e.target.closest('.rack');
+            if (rk) { selectedId = null; openViewer([{ type: 'rack', id: rk.dataset.rack }], rk); }
+        });
+        cane.addEventListener('click', e => {
+            const pk = e.target.closest('.puck');
+            if (pk) { selectedId = null; openViewer([{ type: 'puck', id: pk.dataset.puck }], pk); }
+        });
+
+        // ===== Tooltip =====
+        const tip = $('#tip');
+        function hideTip() { tip.classList.remove('show'); }
+        body.addEventListener('mouseover', e => {
+            const el = e.target.closest('.well, .slot');
+            if (!el) return hideTip();
+            const d = store.get(el.dataset.id);
+            const pos = el.classList.contains('well') ? el.dataset.id.split('-').pop() : 'Grid ' + el.dataset.id.split('-G')[1];
+            if (!d) {
+                tip.innerHTML = `<b>${pos}</b><span>Empty · click to add</span>`;
+            } else {
+                const extra = d.kind === 'grid'
+                    ? [d.gridType, STATUS[d.status || 'unscreened'].label].filter(Boolean).join(' · ')
+                    : [d.type, d.conc].filter(Boolean).join(' · ');
+                tip.innerHTML = `<b>${esc(d.name)}</b><span>${pos}${d.owner ? ' · ' + esc(d.owner) : ''}</span>${extra ? `<br><span>${esc(extra)}</span>` : ''}`;
+            }
+            const r = el.getBoundingClientRect();
+            tip.classList.add('show');
+            const tw = tip.offsetWidth, th = tip.offsetHeight;
+            tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px';
+            tip.style.top = (r.top - th - 10 < 8 ? r.bottom + 10 : r.top - th - 10) + 'px';
+        });
+        body.addEventListener('mouseleave', hideTip);
+        body.addEventListener('scroll', hideTip);
+
+        // ===== Editor =====
+        const editor = $('#editor');
+        const form = $('#edForm');
+        let editorOpen = false, editing = null, clearArmed = null;
+
+        const FIELDS = {
+            tube: [
+                { k: 'name', label: 'Sample name', type: 'text', req: true },
+                { k: 'owner', label: 'Owner', type: 'text', list: 'owners' },
+                { k: 'type', label: 'Type', type: 'select', opts: TUBE_TYPES },
+                { k: 'conc', label: 'Concentration / amount', type: 'text' },
+                { k: 'date', label: 'Date frozen', type: 'date' },
+                { k: 'color', label: 'Cap colour', type: 'swatch' },
+                { k: 'notes', label: 'Notes', type: 'textarea' }
+            ],
+            grid: [
+                { k: 'name', label: 'Sample', type: 'text', req: true },
+                { k: 'owner', label: 'Owner', type: 'text', list: 'owners' },
+                { k: 'gridType', label: 'Grid type', type: 'select', opts: GRID_TYPES },
+                { k: 'conditions', label: 'Vitrification', type: 'text' },
+                { k: 'date', label: 'Date made', type: 'date' },
+                { k: 'status', label: 'Screening', type: 'status' },
+                { k: 'notes', label: 'Notes', type: 'textarea' }
+            ]
+        };
+
+        function fieldHTML(f, v) {
+            const ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '';
+            let input;
+            if (f.type === 'select') {
+                input = `<select name="${f.k}"><option value="">—</option>${f.opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+            } else if (f.type === 'textarea') {
+                input = `<textarea name="${f.k}"${ph}>${esc(v)}</textarea>`;
+            } else if (f.type === 'swatch') {
+                input = `<div class="swatches">${CAP_COLORS.map(c => `<button type="button" class="swatch${c === v ? ' on' : ''}" data-color="${c}" style="--c:${c}" aria-label="Cap colour ${c}"></button>`).join('')}</div><input type="hidden" name="color" value="${esc(v)}">`;
+            } else if (f.type === 'status') {
+                input = `<div class="statuses">${GRID_STATUS.map(([k, l, c]) => `<button type="button" class="status-chip${k === v ? ' on' : ''}" data-status="${k}" style="--c:${c}"><i></i>${l}</button>`).join('')}</div><input type="hidden" name="status" value="${esc(v)}">`;
+            } else {
+                input = `<input type="${f.type}" name="${f.k}" value="${esc(v)}"${ph}${f.list ? ` list="${f.list}"` : ''}${f.req ? ' required maxlength="80"' : ' maxlength="120"'}>`;
+            }
+            return `<div class="field" data-k="${f.k}"><label>${f.label}</label>${input}</div>`;
+        }
+
+        function openEditor(id, kind) {
+            hideTip();
+            editing = { id, kind };
+            selectedId = id;
+            markSelection();
+            const d = store.get(id);
+            const vals = d ? { ...d } : {
+                date: today(),
+                owner: userName,
+                ...(kind === 'tube' ? { color: '' } : { status: 'unscreened' })
+            };
+            const owners = new Set();
+            for (const v of store.data.values()) if (v.owner) owners.add(v.owner);
+            $('#owners').innerHTML = [...owners].sort().map(o => `<option value="${esc(o)}">`).join('');
+
+            const pos = kind === 'tube' ? id.split('-').pop() : '#' + id.split('-G')[1];
+            $('#edBadge').textContent = pos;
+            $('#edTitle').textContent = d ? (kind === 'tube' ? 'Edit tube' : 'Edit grid') : (kind === 'tube' ? 'Add a tube' : 'Log a grid');
+            $('#edPath').innerHTML = pathText(id);
+            form.innerHTML = FIELDS[kind].map(f => fieldHTML(f, vals[f.k] ?? '')).join('')
+                + (d?.updatedAt ? `<p class="ed-meta">Last updated ${esc(fmtTime(d.updatedAt))}${d.by ? ' by ' + esc(d.by) : ''}</p>` : '');
+            $('#edClear').style.display = d ? '' : 'none';
+            clearText = kind === 'grid' ? 'Delete grid' : 'Clear';
+            disarmClear();
+            editor.classList.add('open');
+            editor.setAttribute('aria-hidden', 'false');
+            overlay.classList.add('editing');
+            editorOpen = true;
+            setTimeout(() => form.querySelector('[name=name]')?.focus({ preventScroll: true }), reduced ? 0 : 250);
+        }
+
+        function closeEditor() {
+            if (!editorOpen) return;
+            editorOpen = false;
+            editing = null;
+            selectedId = null;
+            editor.classList.remove('open');
+            editor.setAttribute('aria-hidden', 'true');
+            overlay.classList.remove('editing');
+            markSelection();
+        }
+
+        form.addEventListener('click', e => {
+            const sw = e.target.closest('.swatch');
+            if (sw) {
+                form.querySelectorAll('.swatch').forEach(s => s.classList.toggle('on', s === sw));
+                form.elements.color.value = sw.dataset.color;
+            }
+            const st = e.target.closest('.status-chip');
+            if (st) {
+                form.querySelectorAll('.status-chip').forEach(s => s.classList.toggle('on', s === st));
+                form.elements.status.value = st.dataset.status;
+            }
+        });
+        form.addEventListener('submit', e => { e.preventDefault(); save(); });
+        form.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); save(); }
+        });
+
+        function save() {
+            if (!editing) return;
+            const nameField = form.querySelector('.field[data-k=name]');
+            const name = form.elements.name.value.trim();
+            if (!name) {
+                nameField.classList.remove('invalid');
+                void nameField.offsetWidth;
+                nameField.classList.add('invalid');
+                form.elements.name.focus();
+                return;
+            }
+            const out = { kind: editing.kind };
+            for (const f of FIELDS[editing.kind]) out[f.k] = (form.elements[f.k]?.value || '').trim();
+            const { id } = editing;
+            store.set(id, out);
+            closeEditor();
+            toast(`Saved ${pathText(id).replace(/&[^;]+;/g, '')}`);
+            requestAnimationFrame(() => {
+                const el = body.querySelector(`[data-id="${id}"]`);
+                el?.classList.add('saved');
+            });
+        }
+
+        let clearText = 'Clear';
+        function disarmClear() {
+            clearTimeout(clearArmed);
+            clearArmed = null;
+            $('#edClear').classList.remove('armed');
+            $('#edClear').textContent = clearText;
+        }
+        $('#edClear').addEventListener('click', () => {
+            if (!editing) return;
+            if (!clearArmed) {
+                $('#edClear').classList.add('armed');
+                $('#edClear').textContent = 'Click again';
+                clearArmed = setTimeout(disarmClear, 3000);
+                return;
+            }
+            const { id } = editing;
+            store.remove(id);
+            closeEditor();
+            toast(clearText === 'Delete grid' ? 'Grid deleted' : 'Position cleared');
+        });
+        $('#edSave').addEventListener('click', save);
+        $('#edCancel').addEventListener('click', closeEditor);
+        $('#edClose').addEventListener('click', closeEditor);
+
+        // ===== Search =====
+        const searchInput = $('#search');
+        const results = $('#results');
+        function runSearch() {
+            const q = searchInput.value.trim().toLowerCase();
+            matchSet = new Set();
+            hitIds = new Set();
+            if (!q) {
+                results.classList.remove('show');
+                updateFront();
+                markSelection();
+                return;
+            }
+            const hits = [];
+            for (const [id, d] of store.data) {
+                if (d.kind !== 'tube' && d.kind !== 'grid') continue;
+                const hay = [d.name, d.owner, d.by, d.type, d.conc, d.notes, d.gridType, d.conditions, label(parentOf(id)), label(parentOf(parentOf(id))), id].join(' ').toLowerCase();
+                if (!hay.includes(q)) continue;
+                hits.push([id, d]);
+                hitIds.add(id);
+                matchSet.add(parentOf(id));
+                matchSet.add(parentOf(parentOf(id)));
+            }
+            hits.sort((a, b) => a[1].name.localeCompare(b[1].name));
+            results.innerHTML = hits.length
+                ? hits.slice(0, 40).map(([id, d]) => `<button data-go="${id}"><span class="r-dot" style="background:${d.kind === 'grid' ? STATUS[d.status || 'unscreened'].color : tubeColor(d)}"></span>
+                    <span class="r-main"><div class="r-name">${esc(d.name)}${d.owner ? ` <span style="font-weight:400;opacity:.6">· ${esc(d.owner)}</span>` : ''}</div><div class="r-path">${pathText(id)}${d.by ? ' · by ' + esc(d.by) : ''}</div></span></button>`).join('')
+                + (hits.length > 40 ? `<div class="r-empty">${hits.length - 40} more… refine your search</div>` : '')
+                : '<div class="r-empty">Nothing in the freezer matches that.</div>';
+            results.classList.add('show');
+            updateFront();
+            markSelection();
+        }
+        searchInput.addEventListener('input', runSearch);
+        searchInput.addEventListener('focus', () => { if (searchInput.value.trim()) results.classList.add('show'); });
+        searchInput.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { searchInput.value = ''; runSearch(); }
+            if (e.key === 'Enter') results.querySelector('[data-go]')?.click();
+            if (e.key === 'ArrowDown') { e.preventDefault(); results.querySelector('[data-go]')?.focus(); }
+        });
+        results.addEventListener('keydown', e => {
+            const b = e.target.closest('[data-go]');
+            if (!b) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); b.nextElementSibling?.focus(); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); (b.previousElementSibling || searchInput).focus(); }
+        });
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.search')) results.classList.remove('show');
+        });
+        results.addEventListener('click', e => {
+            const b = e.target.closest('[data-go]');
+            if (b) { results.classList.remove('show'); goTo(b.dataset.go); }
+        });
+
+        const bringIntoView = el => el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+        async function goTo(id) {
+            let m;
+            if ((m = id.match(RE_TUBE))) {
+                const bid = parentOf(id);
+                bringIntoView($('#unitFreezer'));
+                await setDoor(true);
+                const rid = parentOf(bid);
+                await openViewer([{ type: 'rack', id: rid }, { type: 'box', id: bid }], interior.querySelector(`[data-rack="${rid}"]`));
+                openEditor(id, 'tube');
+            } else if ((m = id.match(RE_GRID))) {
+                const gid = parentOf(id), pid = parentOf(gid);
+                bringIntoView($('#unitDewar'));
+                await setDewar(true);
+                await openViewer([{ type: 'puck', id: pid }, { type: 'gbox', id: gid }], cane.querySelector(`[data-puck="${pid}"]`));
+                openEditor(id, 'grid');
+            }
+        }
+
+        // ===== Export =====
+        $('#exportBtn').addEventListener('click', () => {
+            const out = {};
+            for (const [id, d] of [...store.data].sort()) {
+                out[id] = { ...d, updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate().toISOString() : d.updatedAt };
+            }
+            const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+            const a = Object.assign(document.createElement('a'), {
+                href: URL.createObjectURL(blob), download: `freezer-${today()}.json`
+            });
+            a.click();
+            URL.revokeObjectURL(a.href);
+        });
+
+        // ===== Keyboard =====
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            if (choosing) closeChooser();
+            else if (editorOpen) closeEditor();
+            else if (overlay.classList.contains('show')) goBack();
+        });
+
+        // ===== Start =====
+        buildInterior();
+        buildCane();
+        store.subs.add(() => {
+            reindex();
+            if (searchInput.value.trim()) runSearch(); else updateFront();
+            if (overlay.classList.contains('show')) renderView(false);
+        });
+        store.init();
+
+        // ===== Mobile nav =====
+        (function () {
+            const toggle = document.getElementById('navToggle');
+            const panel = document.getElementById('mobileNav');
+            const close = () => {
+                panel.classList.remove('open');
+                toggle.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            };
+            toggle.addEventListener('click', e => {
+                e.stopPropagation();
+                const open = panel.classList.toggle('open');
+                toggle.classList.toggle('open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+            });
+            document.addEventListener('click', e => {
+                if (panel.classList.contains('open') && !panel.contains(e.target) && !toggle.contains(e.target)) close();
+            });
+        })();
+    </script>
+</body>
+
+</html>
