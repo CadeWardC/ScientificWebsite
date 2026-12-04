@@ -2594,6 +2594,152 @@
             opacity: 0.75;
         }
 
+        .box-grid {
+            user-select: none;
+        }
+
+        .well.grouped {
+            background: color-mix(in srgb, var(--gc) 34%, #dcdad0);
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3), 0 0 0 2.5px var(--gc);
+        }
+
+        .well.pick {
+            background: color-mix(in srgb, #4ad6ff 45%, #e3e1d8);
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25), 0 0 0 2.5px #1273a8;
+        }
+
+        .picking .well:hover {
+            transform: none;
+        }
+
+        .picking .well:not(.filled):hover::after {
+            content: none;
+        }
+
+        .grp-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 1rem;
+            max-width: min(470px, 82vw);
+            font-size: 0.82rem;
+            color: var(--panel-muted);
+        }
+
+        .grp-list > span {
+            margin-right: 0.3rem;
+        }
+
+        .grp-list em {
+            font-style: normal;
+            font-size: 0.78rem;
+            opacity: 0.8;
+        }
+
+        .grp-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.26rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid color-mix(in srgb, var(--gc) 60%, transparent);
+            background: color-mix(in srgb, var(--gc) 16%, transparent);
+            color: var(--panel-text);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .grp-chip i {
+            width: 9px;
+            height: 9px;
+            border-radius: 3px;
+            background: var(--gc);
+        }
+
+        .grp-chip small {
+            font-weight: 500;
+            color: var(--panel-muted);
+        }
+
+        .grp-chip:hover,
+        .grp-chip.on {
+            border-color: var(--gc);
+            background: color-mix(in srgb, var(--gc) 32%, transparent);
+        }
+
+        .grp-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0.7rem;
+            padding: 0.75rem;
+            max-width: min(470px, 82vw);
+            border-radius: 12px;
+            border: 1px solid var(--ice);
+            background: rgba(143, 211, 255, 0.07);
+            font-size: 0.82rem;
+            color: var(--panel-text);
+        }
+
+        .grp-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .grp-row b {
+            white-space: nowrap;
+        }
+
+        .grp-row input {
+            flex: 1;
+            min-width: 8rem;
+            padding: 0.42rem 0.7rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 9px;
+            color: var(--panel-text);
+            font-size: 0.86rem;
+        }
+
+        .grp-row input:focus {
+            outline: none;
+            border-color: var(--ice);
+        }
+
+        .grp-row input.invalid {
+            border-color: #ff6b6b;
+            animation: shake 0.35s;
+        }
+
+        .grp-btns small {
+            flex: 1;
+            min-width: 9rem;
+            color: var(--panel-muted);
+            font-size: 0.72rem;
+        }
+
+        .grp-save,
+        .grp-cancel {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--panel-line);
+            background: none;
+            color: var(--panel-text);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .grp-save {
+            border-color: var(--muted-blue);
+            background: var(--muted-blue);
+            color: #fff;
+        }
+
         .box-format-note {
             margin-top: 0.4rem;
             font-size: 0.74rem;
@@ -4270,6 +4416,7 @@
             closeEditor();
             closeChooser();
             hideTip();
+            pick = drag = null;
             overlay.classList.remove('show');
             overlay.setAttribute('aria-hidden', 'true');
             const o = originEl;
@@ -4288,6 +4435,7 @@
         function goBack() {
             if (choosing) return closeChooser();
             if (editorOpen) return closeEditor();
+            if (pick) return cancelPick();
             if (nav.length > 1) { nav.pop(); selectedId = null; renderView(true, true); }
             else closeViewer();
         }
@@ -4318,14 +4466,14 @@
                 : top.type === 'puck' ? `Puck ${top.id.split('-P')[1]} · click to name`
                     : `Grid box ${+top.id.split('-B')[1]} · click to name`;
             const scroll = body.scrollTop;
-            // a redraw (someone else's change arriving) must not wipe an owner that is being typed
-            const typing = document.activeElement?.dataset?.ownerFor === top.id ? document.activeElement : null;
+            // a redraw (someone else's change arriving) must not wipe a box field that is being typed in
+            const typing = body.contains(document.activeElement) && document.activeElement.dataset.keep ? document.activeElement : null;
             if (top.type === 'rack') body.innerHTML = rackHTML(top.id, animate);
             else if (top.type === 'box') { body.innerHTML = boxHTML(top.id, animate); fillOwners(); }
             else if (top.type === 'puck') body.innerHTML = puckHTML(top.id, animate);
             else body.innerHTML = gboxHTML(top.id, animate);
             if (typing) {
-                const input = body.querySelector('[data-owner-for]');
+                const input = body.querySelector(`[data-keep="${typing.dataset.keep}"]`);
                 if (input) { input.value = typing.value; input.focus({ preventScroll: true }); input.setSelectionRange(typing.selectionStart, typing.selectionEnd); }
             }
             if (!animate) body.scrollTop = scroll;
@@ -4341,13 +4489,14 @@
             body.querySelectorAll('[data-id]').forEach(el => {
                 el.classList.toggle('sel', el.dataset.id === selectedId);
                 el.classList.toggle('hit', hitIds.has(el.dataset.id));
+                if (el.classList.contains('well')) el.classList.toggle('pick', !!pick && el.dataset.id.startsWith(pick.bid + '-') && pick.cells.has(el.dataset.id.slice(pick.bid.length + 1)));
             });
         }
 
-        function contentsRow(id, pos, d, dotColor) {
+        function contentsRow(id, pos, d, dotColor, group) {
             return `<li><button data-id="${id}" data-act="${d.kind === 'grid' ? 'grid' : 'tube'}">
                 <span class="pos">${pos}</span><span class="c-dot" style="background:${dotColor}"></span>
-                <span class="c-name">${esc(d.name)}</span><span class="c-owner">${esc(d.owner || '')}</span></button></li>`;
+                <span class="c-name">${esc(d.name)}${group ? ` <span class="c-tag" style="border-color:${group.color};color:${group.color}">${esc(group.name)}</span>` : ''}</span><span class="c-owner">${esc(d.owner || '')}</span></button></li>`;
         }
 
         function rackHTML(rid, animate) {
@@ -4361,7 +4510,7 @@
                     const name = label(id);
                     const falcon = isFalcon(id), cap = boxCap(id);
                     const owner = store.get(id)?.owner;
-                    const has = n > 0 || !!name || falcon || !!owner;
+                    const has = n > 0 || !!name || falcon || !!owner || boxGroups(id).length > 0;
                     cells += `<button class="rbox${has ? ' has' : ''}${matchSet.has(id) ? ' match' : ''}" data-id="${id}" data-act="box" style="--i:${i++}"${owner ? ` title="${esc(name || 'Box ' + d)} · ${esc(owner)}"` : ''} aria-label="Box ${d}${name ? ', ' + esc(name) : ''}${owner ? ', owner ' + esc(owner) : ''}${falcon ? ', 50 mL Falcon box' : ''}, ${n} tubes">
                         <span class="rb-card"><span class="rb-name">${esc(name || 'Box ' + d)}${owner ? `<span class="rb-owner"> · ${esc(owner)}</span>` : ''}</span><span class="rb-meta"><span class="rb-fill"><i style="width:${Math.min(100, n / cap * 100)}%"></i></span><span class="rb-n">${falcon ? `${n}/${cap} · 50 mL` : n}</span></span></span></button>`;
                     if (has) rows.push([d, `<li><button data-id="${id}" data-act="box"><span class="pos">#${d}</span><span class="c-name">${esc(name || 'Box ' + d)}${falcon ? ' <span class="c-tag">50 mL</span>' : ''}</span><span class="c-owner">${owner ? esc(owner) + ' · ' : ''}${n}/${cap}</span></button></li>`]);
@@ -4380,14 +4529,18 @@
         function boxHTML(bid, animate) {
             const falcon = isFalcon(bid);
             const rows = [];
+            const groups = boxGroups(bid);
+            const cellGroup = new Map();
+            for (const g of groups) for (const c of g.cells) cellGroup.set(c, g);
             let grid = '', i = 0;
             if (falcon) {
                 for (let t = 1; t <= FALCON_SLOTS; t++) grid += `<span class="lbl">${t}</span>`;
                 for (let t = 1; t <= FALCON_SLOTS; t++) {
                     const id = `${bid}-T${t}`;
                     const d = store.get(id);
-                    if (d) rows.push(contentsRow(id, 'T' + t, d, tubeColor(d)));
-                    grid += `<button class="well fslot${d ? ' filled' : ''}" data-id="${id}" data-act="tube" style="--i:${t * 12}${d ? `;--cap:${tubeColor(d)}` : ''}" aria-label="Tube ${t}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="ftube"><i class="ft-cap"></i><i class="ft-body"></i></span>' : ''}</button>`;
+                    const g = cellGroup.get('T' + t);
+                    if (d) rows.push(contentsRow(id, 'T' + t, d, tubeColor(d), g));
+                    grid += `<button class="well fslot${d ? ' filled' : ''}${g ? ' grouped' : ''}" data-id="${id}" data-act="tube" style="--i:${t * 12}${d ? `;--cap:${tubeColor(d)}` : ''}${g ? `;--gc:${g.color}` : ''}" aria-label="Tube ${t}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="ftube"><i class="ft-cap"></i><i class="ft-body"></i></span>' : ''}</button>`;
                 }
             } else {
                 grid = '<span></span>';
@@ -4397,8 +4550,9 @@
                     for (let c = 1; c <= COLS; c++) {
                         const id = `${bid}-${r}${c}`;
                         const d = store.get(id);
-                        if (d) rows.push(contentsRow(id, r + c, d, tubeColor(d)));
-                        grid += `<button class="well${d ? ' filled' : ''}" data-id="${id}" data-act="tube" style="--i:${i++}${d ? `;--cap:${tubeColor(d)}` : ''}" aria-label="${r}${c}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="cap"></span>' : ''}</button>`;
+                        const g = cellGroup.get(r + c);
+                        if (d) rows.push(contentsRow(id, r + c, d, tubeColor(d), g));
+                        grid += `<button class="well${d ? ' filled' : ''}${g ? ' grouped' : ''}" data-id="${id}" data-act="tube" style="--i:${i++}${d ? `;--cap:${tubeColor(d)}` : ''}${g ? `;--gc:${g.color}` : ''}" aria-label="${r}${c}${d ? ': ' + esc(d.name) : ', empty'}">${d ? '<span class="cap"></span>' : ''}</button>`;
                     }
                 }
             }
@@ -4412,9 +4566,10 @@
             };
             return `<div class="layout${animate ? ' enter' : ''}">
                 <div><div class="cryobox"><div class="box-grid${falcon ? ' falcon' : ''}">${grid}</div><div class="lid">${esc(name)}</div></div>
+                ${groupsHTML(bid, groups)}
                 <div class="box-format"><span>Box type</span><div class="seg" role="group" aria-label="Box type">${opt('grid', '9×9 grid')}${opt('falcon', '3 × 50 mL Falcon')}</div></div>
                 ${locked ? '<p class="box-format-note">Empty the box to change its type.</p>' : ''}
-                <label class="box-format box-owner"><span>Owner</span><input type="text" data-owner-for="${bid}" list="owners" maxlength="40" value="${esc(store.get(bid)?.owner || '')}" placeholder="Who does this box belong to?" autocomplete="off"></label></div>
+                <label class="box-format box-owner"><span>Owner</span><input type="text" data-owner-for="${bid}" data-keep="owner" list="owners" maxlength="40" value="${esc(store.get(bid)?.owner || '')}" placeholder="Who does this box belong to?" autocomplete="off"></label></div>
                 <div class="contents"><h4><span>Contents</span><span>${rows.length}/${cap}</span></h4>
                 ${rows.length ? `<ol>${rows.join('')}</ol>` : `<p class="empty-note">This box is empty. Click any position to add a ${falcon ? '50 mL tube' : 'tube'}.</p>`}</div></div>`;
         }
@@ -4427,6 +4582,8 @@
             closeEditor();
             const { updatedAt, format: _old, ...rest } = store.get(bid) || {};
             const next = { ...rest, kind: 'box', ...(falcon ? { format: 'falcon' } : {}) };
+            delete next.groups;   // group positions belong to the old layout
+            pick = null;
             const keep = falcon || !!next.label || !!next.owner;
             if (keep) store.data.set(bid, next); else store.data.delete(bid);   // show it straight away; the saved copy follows
             if (keep) store.set(bid, next); else store.remove(bid);
@@ -4445,7 +4602,7 @@
             const { updatedAt, owner: old, ...rest } = store.get(bid) || {};
             if (v === (old || '')) return;
             const next = { ...rest, kind: 'box', owner: v };
-            if (v || next.label || next.format) store.set(bid, next);
+            if (v || next.label || next.format || next.groups) store.set(bid, next);
             else store.remove(bid);
             toast(v ? `Box owner set to “${v}”` : 'Box owner cleared');
         }
@@ -4457,6 +4614,134 @@
             if (!e.target.dataset?.ownerFor) return;
             if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
             if (e.key === 'Escape') { e.stopPropagation(); e.target.value = store.get(e.target.dataset.ownerFor)?.owner || ''; e.target.blur(); }
+        });
+
+        // ----- named groups of positions inside a rack box -----
+        // Saved on the box as groups: [{ name, color, cells: ['A1', 'A2', …] }]; a position is in at most one group.
+        // Dragging across wells picks a rectangle; while a pick is open, more drags add to it and a click toggles one well.
+        const GROUP_COLORS = ['#e0a030', '#2ea66f', '#3d7fe0', '#8e44ad', '#e03a2a', '#ee3d96', '#12a3a3', '#6b7785'];
+        let pick = null;   // { bid, cells: Set of positions, name, color, edit: index of the group being changed or null }
+        let drag = null;   // { bid, anchor, base: Set, moved }
+        let skipClick = false;
+        const boxGroups = bid => (store.get(bid)?.groups || []).filter(g => g && Array.isArray(g.cells));
+        const groupAt = id => { const bid = parentOf(id), pos = id.slice(bid.length + 1); return boxGroups(bid).find(g => g.cells.includes(pos)); };
+        const cellOrder = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+        function rectCells(a, b) {
+            const r1 = Math.min(a.charCodeAt(0), b.charCodeAt(0)), r2 = Math.max(a.charCodeAt(0), b.charCodeAt(0));
+            const c1 = Math.min(+a.slice(1), +b.slice(1)), c2 = Math.max(+a.slice(1), +b.slice(1));
+            const out = [];
+            for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) out.push(String.fromCharCode(r) + c);
+            return out;
+        }
+        function groupsHTML(bid, groups) {
+            const p = pick && pick.bid === bid ? pick : null;
+            const chips = groups.map((g, i) => `<button type="button" class="grp-chip${p && p.edit === i ? ' on' : ''}" data-act="grp-edit" data-id="${bid}" data-g="${i}" style="--gc:${g.color}" title="Click to rename, recolour or delete"><i></i>${esc(g.name)}<small>${g.cells.length}</small></button>`).join('');
+            let h = `<div class="grp-list"><span>Groups</span>${chips || '<em>Drag across positions to group them.</em>'}</div>`;
+            if (p) {
+                const n = p.cells.size;
+                h += `<div class="grp-bar"><div class="grp-row"><b>${n} position${n === 1 ? '' : 's'}</b>
+                    <input type="text" data-keep="group" data-group-name maxlength="40" value="${esc(p.name)}" placeholder="Group name" autocomplete="off"></div>
+                    <div class="grp-row"><div class="swatches">${GROUP_COLORS.map(c => `<button type="button" class="swatch${c === p.color ? ' on' : ''}" data-act="grp-color" data-color="${c}" style="--c:${c}" aria-label="Group colour ${c}"></button>`).join('')}</div></div>
+                    <div class="grp-row grp-btns"><small>Drag to add more · click a position to add or remove it</small>
+                    ${p.edit != null ? '<button type="button" class="btn-del" data-act="grp-del">Delete group</button>' : ''}
+                    <button type="button" class="grp-cancel" data-act="grp-cancel">Cancel</button>
+                    <button type="button" class="grp-save" data-act="grp-save">${p.edit != null ? 'Save' : 'Save group'}</button></div></div>`;
+            }
+            return h;
+        }
+        function focusGroupName() {
+            const input = body.querySelector('[data-group-name]');
+            if (input) { input.focus({ preventScroll: true }); input.closest('.grp-bar').scrollIntoView({ block: 'nearest' }); }
+        }
+        function startPick(bid) {
+            const used = new Set(boxGroups(bid).map(g => g.color));
+            pick = { bid, cells: new Set(), name: '', color: GROUP_COLORS.find(c => !used.has(c)) || GROUP_COLORS[0], edit: null };
+        }
+        function cancelPick() {
+            pick = drag = null;
+            renderView(false);
+        }
+        function writeGroups(bid, groups) {
+            const { updatedAt, groups: _old, ...rest } = store.get(bid) || {};
+            const next = { ...rest, kind: 'box', ...(groups.length ? { groups } : {}) };
+            const keep = groups.length || next.label || next.owner || next.format;
+            if (keep) store.data.set(bid, next); else store.data.delete(bid);   // show it straight away; the saved copy follows
+            if (keep) store.set(bid, next); else store.remove(bid);
+        }
+        function saveGroup() {
+            if (!pick) return;
+            const { bid, cells, color, edit } = pick;
+            const name = pick.name.trim();
+            if (!cells.size) return edit != null ? deleteGroup() : cancelPick();
+            if (!name) {
+                const input = body.querySelector('[data-group-name]');
+                input?.classList.remove('invalid');
+                void input?.offsetWidth;
+                input?.classList.add('invalid');
+                input?.focus({ preventScroll: true });
+                return;
+            }
+            // positions taken into this group leave whichever group had them; a group left with none goes
+            const groups = boxGroups(bid).map((g, i) => i === edit ? null : { name: g.name, color: g.color, cells: g.cells.filter(c => !cells.has(c)) });
+            const mine = { name, color, cells: [...cells].sort(cellOrder) };
+            if (edit != null) groups[edit] = mine; else groups.push(mine);
+            pick = null;
+            writeGroups(bid, groups.filter(g => g && g.cells.length));
+            toast(`Group “${name}” saved`);
+            renderView(false);
+        }
+        function deleteGroup() {
+            if (!pick || pick.edit == null) return;
+            const { bid, edit } = pick;
+            const gone = boxGroups(bid)[edit];
+            pick = null;
+            writeGroups(bid, boxGroups(bid).filter((_, i) => i !== edit));
+            toast(gone ? `Group “${gone.name}” deleted` : 'Group deleted');
+            renderView(false);
+        }
+        body.addEventListener('pointerdown', e => {
+            const el = e.target.closest('.well');
+            const top = nav[nav.length - 1];
+            if (!el || e.button !== 0 || e.pointerType === 'touch' || top?.type !== 'box') return;
+            const pos = el.dataset.id.slice(top.id.length + 1);
+            drag = { bid: top.id, anchor: pos, base: new Set(pick && pick.bid === top.id ? pick.cells : []), moved: false };
+        });
+        body.addEventListener('pointerover', e => {
+            if (!drag) return;
+            if (!(e.buttons & 1)) { drag = null; return; }
+            const el = e.target.closest('.well');
+            if (!el || !el.dataset.id.startsWith(drag.bid + '-')) return;
+            const pos = el.dataset.id.slice(drag.bid.length + 1);
+            if (!drag.moved && pos === drag.anchor) return;
+            if (!drag.moved) {
+                drag.moved = true;
+                closeEditor();
+                hideTip();
+                if (!pick || pick.bid !== drag.bid) startPick(drag.bid);
+                body.classList.add('picking');
+            }
+            pick.cells = new Set([...drag.base, ...rectCells(drag.anchor, pos)]);
+            markSelection();
+        });
+        addEventListener('pointerup', () => {
+            if (!drag) return;
+            const moved = drag.moved;
+            drag = null;
+            body.classList.remove('picking');
+            if (!moved) return;
+            // the click that ends a drag must not open a tube or toggle a position
+            skipClick = true;
+            setTimeout(() => { skipClick = false; }, 0);
+            renderView(false);
+            focusGroupName();
+        });
+        body.addEventListener('input', e => {
+            if (pick && e.target.matches('[data-group-name]')) { pick.name = e.target.value; e.target.classList.remove('invalid'); }
+        });
+        body.addEventListener('keydown', e => {
+            if (!e.target.matches?.('[data-group-name]')) return;
+            if (e.key === 'Enter') { e.preventDefault(); saveGroup(); }
+            if (e.key === 'Escape') { e.stopPropagation(); cancelPick(); }
         });
 
         // a grid box counts as present once it has been chosen, named, or holds a grid
@@ -4593,7 +4878,27 @@
             if (!el) return;
             const { act, id } = el.dataset;
             if (act === 'delbox') return deleteGridBox(id);
+            if (skipClick) return;
             if (act === 'format') return setBoxFormat(id, el.dataset.format);
+            if (act === 'grp-save') return saveGroup();
+            if (act === 'grp-cancel') return cancelPick();
+            if (act === 'grp-del') return deleteGroup();
+            if (act === 'grp-color') { if (pick) pick.color = el.dataset.color; return renderView(false); }
+            if (act === 'grp-edit') {
+                const g = boxGroups(id)[+el.dataset.g];
+                if (!g) return;
+                closeEditor();
+                pick = { bid: id, cells: new Set(g.cells), name: g.name, color: g.color, edit: +el.dataset.g };
+                renderView(false);
+                return focusGroupName();
+            }
+            // while positions are being picked, a click on a well adds or removes it
+            if (pick && el.classList.contains('well') && id.startsWith(pick.bid + '-')) {
+                const pos = id.slice(pick.bid.length + 1);
+                if (!pick.cells.delete(pos)) pick.cells.add(pos);
+                hideTip();
+                return renderView(false);
+            }
             if (act === 'gbox' && el.classList.contains('gbox') && !el.classList.contains('has')) { hideTip(); return openChooser(id); }
             if (act === 'gbox' || act === 'box') {
                 if (body.querySelector('.rbox.pulling')) return;
@@ -4648,13 +4953,16 @@
             if (!el) return hideTip();
             const d = store.get(el.dataset.id);
             const pos = el.classList.contains('well') ? tubePos(el.dataset.id.split('-').pop()) : 'Grid ' + el.dataset.id.split('-G')[1];
+            if (drag?.moved) return hideTip();
+            const grp = el.classList.contains('well') ? groupAt(el.dataset.id) : null;
+            const grpLine = grp ? `<br><span>Group: ${esc(grp.name)}</span>` : '';
             if (!d) {
-                tip.innerHTML = `<b>${pos}</b><span>Empty · click to add</span>`;
+                tip.innerHTML = `<b>${pos}</b><span>Empty · click to add</span>${grpLine}`;
             } else {
                 const extra = d.kind === 'grid'
                     ? [d.gridType, STATUS[d.status || 'unscreened'].label].filter(Boolean).join(' · ')
                     : [d.type, d.conc].filter(Boolean).join(' · ');
-                tip.innerHTML = `<b>${esc(d.name)}</b><span>${pos}${d.owner ? ' · ' + esc(d.owner) : ''}</span>${extra ? `<br><span>${esc(extra)}</span>` : ''}`;
+                tip.innerHTML = `<b>${esc(d.name)}</b><span>${pos}${d.owner ? ' · ' + esc(d.owner) : ''}</span>${extra ? `<br><span>${esc(extra)}</span>` : ''}${grpLine}`;
             }
             const r = el.getBoundingClientRect();
             tip.classList.add('show');
@@ -4850,13 +5158,13 @@
                 if (d.kind !== 'tube' && d.kind !== 'grid') {
                     // racks, boxes, pucks and grid boxes match on their own name or owner
                     if (!PLACE_KINDS.includes(d.kind) || !placeInfo(id, d)) continue;
-                    if (![d.label, d.owner].join(' ').toLowerCase().includes(q)) continue;
+                    if (![d.label, d.owner, ...(d.groups || []).map(g => g?.name)].join(' ').toLowerCase().includes(q)) continue;
                     places.push([id, d]);
                     matchSet.add(id);
                     if (d.kind === 'box' || d.kind === 'gbox') matchSet.add(parentOf(id));
                     continue;
                 }
-                const hay = [d.name, d.owner, d.by, d.type, d.conc, d.notes, d.gridType, d.conditions, label(parentOf(id)), store.get(parentOf(id))?.owner, label(parentOf(parentOf(id))), id].join(' ').toLowerCase();
+                const hay = [d.name, d.owner, d.by, d.type, d.conc, d.notes, d.gridType, d.conditions, label(parentOf(id)), store.get(parentOf(id))?.owner, d.kind === 'tube' ? groupAt(id)?.name : '', label(parentOf(parentOf(id))), id].join(' ').toLowerCase();
                 if (!hay.includes(q)) continue;
                 hits.push([id, d]);
                 hitIds.add(id);
