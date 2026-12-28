@@ -5561,14 +5561,14 @@
                 return `<button type="button" class="x-card${id === xSel ? ' on' : ''}${matchSet.has(id) ? ' match' : ''}" data-x="${id}"><span class="x-ico" aria-hidden="true">📦</span><span><b>${esc(d.label || 'Unnamed box')}</b><small>${k} sample${k === 1 ? '' : 's'}</small></span></button>`;
             }).join('') : '<p class="x-empty">No boxes yet. Add one to start.</p>';
         }
-        const xRowHTML = (r, i) => `<tr><td><input data-c="n" value="${esc(r.n)}" placeholder="${i + 1}" aria-label="Number" autocomplete="off"></td><td><input data-c="name" value="${esc(r.name)}" aria-label="Name" autocomplete="off"></td><td><input data-c="conc" value="${esc(r.conc)}" aria-label="Concentration" autocomplete="off"></td><td><button type="button" class="x-row-del" data-xact="row-del" title="Remove this row" aria-label="Remove row">×</button></td></tr>`;
+        const xRowHTML = (r, i) => `<tr><td><input data-c="n" value="${esc(r.n)}" inputmode="numeric" aria-label="Number" autocomplete="off"></td><td><input data-c="name" value="${esc(r.name)}" aria-label="Name" autocomplete="off"></td><td><input data-c="conc" value="${esc(r.conc)}" aria-label="Concentration" autocomplete="off"></td><td><button type="button" class="x-row-del" data-xact="row-del" title="Remove this row" aria-label="Remove row">×</button></td></tr>`;
         function renderXPane() {
             const d = xSel && store.get(xSel);
             if (!d || !RE_XBOX.test(xSel)) {
                 xPane.innerHTML = `<p class="x-empty">${xBoxes().length ? 'Click a box to see its table.' : 'Add a box, name it, then fill in its table.'}</p>`;
                 return;
             }
-            const rows = xRows(d);
+            const rows = xRows(d).sort(xRowOrder);
             const blank = Math.max(1, X_MIN_ROWS - rows.length);
             for (let i = 0; i < blank; i++) rows.push({ n: '', name: '', conc: '' });
             xPane.innerHTML = `<input class="x-name" data-x-name maxlength="60" value="${esc(d.label || '')}" placeholder="Box name" aria-label="Box name" autocomplete="off">
@@ -5579,6 +5579,29 @@
                 <button type="button" class="btn" data-xact="row-add">+ Add row</button>
                 <button type="button" class="btn x-delbox${xArmed ? ' armed' : ''}" data-xact="box-del">${xArmed ? 'Click again to delete' : 'Delete box'}</button></div>`;
         }
+        // Rows stay in order of their number: numbered rows first, then other labels, then rows waiting for a number, then empty ones.
+        const xNum = r => /^-?\d+(\.\d+)?$/.test(r.n.trim()) ? +r.n : null;
+        const xRank = r => xNum(r) != null ? 0 : r.n.trim() ? 1 : (r.name.trim() || r.conc.trim()) ? 2 : 3;
+        const xRowOrder = (a, b) => xRank(a) - xRank(b) || (xRank(a) === 0 ? xNum(a) - xNum(b) : xRank(a) === 1 ? a.n.trim().localeCompare(b.n.trim(), undefined, { numeric: true }) : 0);
+        const xTrRow = tr => ({ n: tr.querySelector('[data-c=n]').value, name: tr.querySelector('[data-c=name]').value, conc: tr.querySelector('[data-c=conc]').value });
+        // re-sort the table on screen, keeping the cursor in the cell being typed in
+        function sortXRows() {
+            const tbody = xPane.querySelector('tbody');
+            if (!tbody) return;
+            const now = [...tbody.children];
+            const sorted = now.map(tr => [tr, xTrRow(tr)]).sort((a, b) => xRowOrder(a[1], b[1])).map(x => x[0]);
+            if (sorted.every((tr, i) => tr === now[i])) return;
+            const a = document.activeElement, keep = tbody.contains(a) ? [a.selectionStart, a.selectionEnd] : null;
+            tbody.append(...sorted);
+            if (keep) { a.focus({ preventScroll: true }); try { a.setSelectionRange(keep[0], keep[1]); } catch { } a.scrollIntoView({ block: 'nearest' }); }
+        }
+        // a row that has been filled in without a number takes the next number up
+        function numberXRows() {
+            const trs = [...xPane.querySelectorAll('tbody tr')];
+            let max = Math.max(0, ...trs.map(tr => xNum(xTrRow(tr))).filter(v => v != null));
+            for (const tr of trs) if (xRank(xTrRow(tr)) === 2) tr.querySelector('[data-c=n]').value = String(max = Math.floor(max) + 1);
+        }
+
         // `force` redraws the table even while someone is typing in it
         function renderXBoxes(force) {
             if (view !== 'boxes') return;
@@ -5632,11 +5655,16 @@
             const c = e.target.closest('[data-x]');
             if (c) selectXBox(c.dataset.x);
         });
-        xPane.addEventListener('change', e => { if (e.target.tagName === 'INPUT') saveXBox(); });
+        xPane.addEventListener('change', e => {
+            if (e.target.tagName !== 'INPUT') return;
+            if (e.target.closest('tbody')) { numberXRows(); sortXRows(); }
+            saveXBox();
+        });
         xPane.addEventListener('input', e => {
             // typing in the last row always leaves a fresh empty row beneath it
             const tr = e.target.closest('tbody tr');
             if (tr && !tr.nextElementSibling) tr.insertAdjacentHTML('afterend', xRowHTML({ n: '', name: '', conc: '' }, tr.parentNode.children.length));
+            if (tr && e.target.dataset.c === 'n') sortXRows();   // the row moves to its place as the number is typed
         });
         xPane.addEventListener('keydown', e => {
             if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
@@ -5658,6 +5686,7 @@
                 line.split('\t').forEach((v, k) => { const inp = cols[c0 + k] && tr.querySelector(`[data-c=${cols[c0 + k]}]`); if (inp) inp.value = v.trim(); });
                 tr = tr.nextElementSibling;
             }
+            numberXRows();
             saveXBox();
             renderXBoxes(true);
         });
