@@ -2740,6 +2740,249 @@
             color: #fff;
         }
 
+        /* ----- box storage: a separate list of boxes, each with a table ----- */
+        .view-switch {
+            display: inline-flex;
+            padding: 4px;
+            gap: 2px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+        }
+
+        .view-switch button {
+            width: 44px;
+            height: 40px;
+            border: 0;
+            border-radius: 10px;
+            background: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            filter: grayscale(1);
+            opacity: 0.55;
+            transition: background 0.2s, opacity 0.2s, filter 0.2s;
+        }
+
+        .view-switch button:hover {
+            opacity: 0.9;
+        }
+
+        .view-switch button[aria-pressed="true"] {
+            background: var(--light-blue);
+            box-shadow: inset 0 0 0 1.5px var(--muted-blue);
+            filter: none;
+            opacity: 1;
+        }
+
+        .boxpage {
+            display: none;
+        }
+
+        .view-boxes .boxpage {
+            display: grid;
+            grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+            gap: 1.4rem;
+            align-items: start;
+            margin-top: 1.4rem;
+        }
+
+        .view-boxes #stage,
+        .view-boxes .legend,
+        .view-boxes #doorBtn,
+        .view-boxes #dewarBtn {
+            display: none;
+        }
+
+        .x-side {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .x-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .x-card {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            text-align: left;
+            font: inherit;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+        }
+
+        .x-card:hover {
+            border-color: var(--muted-blue);
+            transform: translateY(-1px);
+        }
+
+        .x-card.on {
+            border-color: var(--muted-blue);
+            box-shadow: 0 0 0 4px var(--light-blue);
+        }
+
+        .x-card.match {
+            box-shadow: 0 0 0 3px #4ad6ff;
+        }
+
+        .x-card .x-ico {
+            font-size: 1.3rem;
+        }
+
+        .x-card b {
+            display: block;
+            font-size: 0.95rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .x-card small {
+            color: #6b7785;
+            font-size: 0.78rem;
+        }
+
+        .x-card > span:last-child {
+            min-width: 0;
+        }
+
+        .x-pane {
+            padding: 1.2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+        }
+
+        .x-empty {
+            color: #6b7785;
+            padding: 1.5rem 0.5rem;
+        }
+
+        .x-name {
+            width: 100%;
+            padding: 0.3rem 0.5rem;
+            margin: -0.3rem -0.5rem 0.2rem;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            background: none;
+            font: inherit;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: inherit;
+        }
+
+        .x-name:hover,
+        .x-name:focus {
+            outline: none;
+            border-color: var(--border-color);
+            background: var(--off-white);
+        }
+
+        .x-meta {
+            margin-bottom: 0.9rem;
+            font-size: 0.8rem;
+            color: #6b7785;
+        }
+
+        .x-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .x-table th {
+            padding: 0.5rem 0.6rem;
+            text-align: left;
+            font-size: 0.74rem;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: #4a5a68;
+            background: var(--light-blue);
+            border: 1px solid var(--border-color);
+        }
+
+        .x-table th:first-child {
+            width: 5.5rem;
+        }
+
+        .x-table th:last-child {
+            width: 2.4rem;
+            border: 0;
+            background: none;
+        }
+
+        .x-table td {
+            padding: 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .x-table td:last-child {
+            border: 0;
+            text-align: center;
+        }
+
+        .x-table td input {
+            width: 100%;
+            padding: 0.5rem 0.6rem;
+            border: 0;
+            background: none;
+            font: inherit;
+            font-size: 0.92rem;
+            color: inherit;
+        }
+
+        .x-table td input:focus {
+            outline: 2px solid var(--muted-blue);
+            outline-offset: -2px;
+            background: var(--light-blue);
+        }
+
+        .x-row-del {
+            border: 0;
+            background: none;
+            color: #a0a9b3;
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .x-row-del:hover {
+            color: #c43c3c;
+        }
+
+        .x-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .x-actions .x-delbox {
+            margin-left: auto;
+            border-color: rgba(196, 60, 60, 0.4);
+            color: #c43c3c;
+        }
+
+        .x-actions .x-delbox.armed {
+            background: #c43c3c;
+            border-color: #c43c3c;
+            color: #fff;
+        }
+
+        @media (max-width: 760px) {
+            .view-boxes .boxpage {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .box-format-note {
             margin-top: 0.4rem;
             font-size: 0.74rem;
@@ -3697,6 +3940,7 @@
         </div>
     </header>
 
+    <script>try { if (localStorage.getItem('scitools-storage-view') === 'boxes') document.documentElement.classList.add('view-boxes'); } catch (e) { }</script>
     <main class="page container">
         <div class="page-head">
             <div>
@@ -3711,6 +3955,10 @@
         </div>
 
         <div class="toolbar">
+            <div class="view-switch" role="group" aria-label="Which storage to show">
+                <button type="button" id="viewFreezer" data-view="freezer" title="Freezer &amp; dewar" aria-label="Freezer and dewar">🧊</button>
+                <button type="button" id="viewBoxes" data-view="boxes" title="Box storage: a simple list of boxes" aria-label="Box storage">📦</button>
+            </div>
             <div class="search">
                 <input id="search" type="search" placeholder="Find a tube, box, rack, grid, person or note…" autocomplete="off"
                     aria-label="Search storage">
@@ -3798,6 +4046,13 @@
             <canvas class="fog" id="fog" aria-hidden="true"></canvas>
         </div>
 
+<section class="boxpage" id="boxPage" aria-label="Box storage">
+            <div class="x-side">
+                <button type="button" class="btn primary x-add" id="xAdd">+ Add box</button>
+                <div class="x-list" id="xList"></div>
+            </div>
+            <div class="x-pane" id="xPane"></div>
+        </section>
 <div class="legend">
             <span>−80 °C freezer · 16 pull-out racks, each 6 high × 4 deep · 9×9 boxes</span>
             <span>LN₂ dewar · cryo-EM pucks, 12 positions for 4- or 12-grid boxes</span>
@@ -3936,6 +4191,9 @@
         const RE_GRID = /^S(\d+)-P(\d+)-B(\d+)-G(\d+)$/;
         const RE_GBOX = /^S(\d+)-P(\d+)-B(\d+)$/;
         const RE_PUCK = /^S(\d+)-P(\d+)$/;
+        // box storage (the separate list of boxes): one item per box, with its table of rows inside it
+        const RE_XBOX = /^XB[a-z0-9]+$/;
+        const xRows = d => (Array.isArray(d?.rows) ? d.rows : []).map(r => ({ n: String(r?.n ?? ''), name: String(r?.name ?? ''), conc: String(r?.conc ?? '') }));
 
         const label = id => store.get(id)?.label;
         // A rack box is the 9×9 cryobox unless its saved `format` is 'falcon': then it holds three
@@ -5140,6 +5398,7 @@
                 return { name: d.label || 'Grid box ' + +m[3], path: `Dewar · ${pl ? esc(pl) : 'Puck ' + m[2]} · Grid box ${+m[3]} · ${grids}` };
             }
             if ((m = id.match(RE_PUCK))) return { name: d.label || 'Puck ' + m[2], path: `Dewar · Puck ${m[2]} · ${grids}` };
+            if (RE_XBOX.test(id)) { const k = xRows(d).length; return { name: d.label || 'Unnamed box', path: `Box storage · ${k} sample${k === 1 ? '' : 's'}` }; }
             return null;
         }
 
@@ -5158,7 +5417,7 @@
                 if (d.kind !== 'tube' && d.kind !== 'grid') {
                     // racks, boxes, pucks and grid boxes match on their own name or owner
                     if (!PLACE_KINDS.includes(d.kind) || !placeInfo(id, d)) continue;
-                    if (![d.label, d.owner, ...(d.groups || []).map(g => g?.name)].join(' ').toLowerCase().includes(q)) continue;
+                    if (![d.label, d.owner, ...(d.groups || []).map(g => g?.name), ...(RE_XBOX.test(id) ? xRows(d).flatMap(r => [r.name, r.conc]) : [])].join(' ').toLowerCase().includes(q)) continue;
                     places.push([id, d]);
                     matchSet.add(id);
                     if (d.kind === 'box' || d.kind === 'gbox') matchSet.add(parentOf(id));
@@ -5213,6 +5472,8 @@
         const bringIntoView = el => el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
         async function goTo(id) {
             let m;
+            if (RE_XBOX.test(id)) { setView('boxes'); return selectXBox(id); }
+            setView('freezer');
             if ((m = id.match(RE_TUBE))) {
                 const bid = parentOf(id);
                 bringIntoView($('#unitFreezer'));
@@ -5266,10 +5527,180 @@
         // ===== Start =====
         buildInterior();
         buildCane();
+        // ===== Box storage =====
+        // A separate, flat list of boxes. Each is one saved item (kind 'box', id XB…) holding its name and a
+        // table of rows { n, name, conc }. Which view was open last, and which box, is remembered in this browser.
+        const VIEW_KEY = 'scitools-storage-view', XBOX_KEY = 'scitools-storage-box';
+        const xList = $('#xList'), xPane = $('#xPane');
+        const remember = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } };
+        const recall = k => { try { return localStorage.getItem(k); } catch { return null; } };
+        let view = recall(VIEW_KEY) === 'boxes' ? 'boxes' : 'freezer';
+        let xSel = recall(XBOX_KEY);
+        let xArmed = false, xArmTimer;
+        const X_MIN_ROWS = 10;
+        const xBoxes = () => [...store.data].filter(([id, d]) => RE_XBOX.test(id) && d.kind === 'box').sort((a, b) => (a[1].made || 0) - (b[1].made || 0));
+
+        function setView(v) {
+            view = v === 'boxes' ? 'boxes' : 'freezer';
+            remember(VIEW_KEY, view);
+            document.documentElement.classList.toggle('view-boxes', view === 'boxes');
+            $('#viewFreezer').setAttribute('aria-pressed', view === 'freezer');
+            $('#viewBoxes').setAttribute('aria-pressed', view === 'boxes');
+            if (view === 'boxes') { closeViewer(); renderXBoxes(true); }
+            else dispatchEvent(new Event('resize'));   // the stage was hidden: let it measure itself again
+        }
+        document.querySelector('.view-switch').addEventListener('click', e => {
+            const b = e.target.closest('[data-view]');
+            if (b && b.dataset.view !== view) setView(b.dataset.view);
+        });
+
+        function renderXList() {
+            const boxes = xBoxes();
+            xList.innerHTML = boxes.length ? boxes.map(([id, d]) => {
+                const k = xRows(d).length;
+                return `<button type="button" class="x-card${id === xSel ? ' on' : ''}${matchSet.has(id) ? ' match' : ''}" data-x="${id}"><span class="x-ico" aria-hidden="true">📦</span><span><b>${esc(d.label || 'Unnamed box')}</b><small>${k} sample${k === 1 ? '' : 's'}</small></span></button>`;
+            }).join('') : '<p class="x-empty">No boxes yet. Add one to start.</p>';
+        }
+        const xRowHTML = (r, i) => `<tr><td><input data-c="n" value="${esc(r.n)}" placeholder="${i + 1}" aria-label="Number" autocomplete="off"></td><td><input data-c="name" value="${esc(r.name)}" aria-label="Name" autocomplete="off"></td><td><input data-c="conc" value="${esc(r.conc)}" aria-label="Concentration" autocomplete="off"></td><td><button type="button" class="x-row-del" data-xact="row-del" title="Remove this row" aria-label="Remove row">×</button></td></tr>`;
+        function renderXPane() {
+            const d = xSel && store.get(xSel);
+            if (!d || !RE_XBOX.test(xSel)) {
+                xPane.innerHTML = `<p class="x-empty">${xBoxes().length ? 'Click a box to see its table.' : 'Add a box, name it, then fill in its table.'}</p>`;
+                return;
+            }
+            const rows = xRows(d);
+            const blank = Math.max(1, X_MIN_ROWS - rows.length);
+            for (let i = 0; i < blank; i++) rows.push({ n: '', name: '', conc: '' });
+            xPane.innerHTML = `<input class="x-name" data-x-name maxlength="60" value="${esc(d.label || '')}" placeholder="Box name" aria-label="Box name" autocomplete="off">
+                <div class="x-meta">${d.updatedAt ? `Last updated ${esc(fmtTime(d.updatedAt))}${d.by ? ' by ' + esc(d.by) : ''}` : 'Not saved yet'}</div>
+                <table class="x-table"><thead><tr><th>Number</th><th>Name</th><th>Concentration</th><th></th></tr></thead>
+                <tbody>${rows.map(xRowHTML).join('')}</tbody></table>
+                <div class="x-actions"><button type="button" class="btn" data-xact="copy" title="Copy the table so it pastes into Excel or Sheets as cells">Copy table</button>
+                <button type="button" class="btn" data-xact="row-add">+ Add row</button>
+                <button type="button" class="btn x-delbox${xArmed ? ' armed' : ''}" data-xact="box-del">${xArmed ? 'Click again to delete' : 'Delete box'}</button></div>`;
+        }
+        // `force` redraws the table even while someone is typing in it
+        function renderXBoxes(force) {
+            if (view !== 'boxes') return;
+            renderXList();
+            if (force || !xPane.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') renderXPane();
+        }
+        function selectXBox(id) {
+            xSel = id;
+            xArmed = false;
+            remember(XBOX_KEY, id);
+            renderXBoxes(true);
+            xPane.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+        }
+        // the table as it stands on screen; a row with something in it and no number takes its row number
+        function readXRows() {
+            return [...xPane.querySelectorAll('tbody tr')].map((tr, i) => {
+                const v = c => tr.querySelector(`[data-c=${c}]`).value.trim();
+                const r = { n: v('n'), name: v('name'), conc: v('conc') };
+                if (!r.n && (r.name || r.conc)) r.n = String(i + 1);
+                return r;
+            }).filter(r => r.n || r.name || r.conc);
+        }
+        function saveXBox() {
+            const d = xSel && store.get(xSel);
+            if (!d) return;
+            const next = { kind: 'box', made: d.made || Date.now(), label: xPane.querySelector('[data-x-name]').value.trim(), rows: readXRows() };
+            store.data.set(xSel, { ...d, ...next });   // show it straight away; the saved copy follows
+            store.set(xSel, next);
+        }
+        async function copyText(t) {
+            try { await navigator.clipboard.writeText(t); }
+            catch {
+                const ta = document.createElement('textarea');
+                ta.value = t;
+                ta.style.cssText = 'position:fixed;opacity:0';
+                document.body.append(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+        }
+        $('#xAdd').addEventListener('click', () => {
+            const id = 'XB' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+            const box = { kind: 'box', made: Date.now(), rows: [] };
+            store.data.set(id, box);
+            store.set(id, box);
+            selectXBox(id);
+            xPane.querySelector('[data-x-name]')?.focus({ preventScroll: true });
+        });
+        xList.addEventListener('click', e => {
+            const c = e.target.closest('[data-x]');
+            if (c) selectXBox(c.dataset.x);
+        });
+        xPane.addEventListener('change', e => { if (e.target.tagName === 'INPUT') saveXBox(); });
+        xPane.addEventListener('input', e => {
+            // typing in the last row always leaves a fresh empty row beneath it
+            const tr = e.target.closest('tbody tr');
+            if (tr && !tr.nextElementSibling) tr.insertAdjacentHTML('afterend', xRowHTML({ n: '', name: '', conc: '' }, tr.parentNode.children.length));
+        });
+        xPane.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+            e.preventDefault();
+            const next = e.target.closest('tbody tr')?.nextElementSibling?.querySelector(`[data-c=${e.target.dataset.c}]`);
+            if (next) next.focus(); else e.target.blur();
+        });
+        // pasting cells copied from a spreadsheet fills the table from the cell you are in
+        xPane.addEventListener('paste', e => {
+            const cell = e.target.closest('tbody input');
+            const text = e.clipboardData?.getData('text') || '';
+            if (!cell || !/[\t\n]/.test(text.trim())) return;
+            e.preventDefault();
+            const cols = ['n', 'name', 'conc'], c0 = cols.indexOf(cell.dataset.c);
+            const tbody = cell.closest('tbody');
+            let tr = cell.closest('tr');
+            for (const line of text.replace(/\r/g, '').replace(/\n+$/, '').split('\n')) {
+                if (!tr) { tbody.insertAdjacentHTML('beforeend', xRowHTML({ n: '', name: '', conc: '' }, tbody.children.length)); tr = tbody.lastElementChild; }
+                line.split('\t').forEach((v, k) => { const inp = cols[c0 + k] && tr.querySelector(`[data-c=${cols[c0 + k]}]`); if (inp) inp.value = v.trim(); });
+                tr = tr.nextElementSibling;
+            }
+            saveXBox();
+            renderXBoxes(true);
+        });
+        xPane.addEventListener('click', e => {
+            const act = e.target.closest('[data-xact]')?.dataset.xact;
+            if (!act) return;
+            if (act === 'copy') {
+                const rows = readXRows();
+                copyText(['Number\tName\tConcentration', ...rows.map(r => [r.n, r.name, r.conc].join('\t'))].join('\n'))
+                    .then(() => toast(`Table copied · ${rows.length} row${rows.length === 1 ? '' : 's'}`));
+            } else if (act === 'row-add') {
+                const tbody = xPane.querySelector('tbody');
+                tbody.insertAdjacentHTML('beforeend', xRowHTML({ n: '', name: '', conc: '' }, tbody.children.length));
+                tbody.lastElementChild.querySelector('[data-c=name]').focus();
+            } else if (act === 'row-del') {
+                e.target.closest('tr').remove();
+                saveXBox();
+                renderXBoxes(true);
+            } else if (act === 'box-del') {
+                clearTimeout(xArmTimer);
+                if (!xArmed) {
+                    xArmed = true;
+                    xArmTimer = setTimeout(() => { xArmed = false; renderXBoxes(true); }, 3000);
+                    return renderXBoxes(true);
+                }
+                const id = xSel, name = store.get(id)?.label;
+                xArmed = false;
+                xSel = null;
+                remember(XBOX_KEY, null);
+                store.data.delete(id);
+                store.remove(id);
+                toast(name ? `Box “${name}” deleted` : 'Box deleted');
+                renderXBoxes(true);
+            }
+        });
+        searchInput.addEventListener('input', () => renderXBoxes(false));
+        setView(view);
+
         store.subs.add(() => {
             reindex();
             if (searchInput.value.trim()) runSearch(); else updateFront();
             if (overlay.classList.contains('show')) renderView(false);
+            renderXBoxes(false);
         });
         store.init();
 
