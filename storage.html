@@ -5643,6 +5643,22 @@
                 ta.remove();
             }
         }
+        // put the table on the clipboard as both an HTML table and tab-separated text
+        async function copyTable(text, html) {
+            try {
+                await navigator.clipboard.write([new ClipboardItem({
+                    'text/plain': new Blob([text], { type: 'text/plain' }),
+                    'text/html': new Blob([html], { type: 'text/html' })
+                })]);
+            } catch {
+                let done = false;
+                const onCopy = e => { e.clipboardData.setData('text/plain', text); e.clipboardData.setData('text/html', html); e.preventDefault(); done = true; };
+                document.addEventListener('copy', onCopy, { once: true });
+                document.execCommand('copy');
+                document.removeEventListener('copy', onCopy);
+                if (!done) await copyText(text);
+            }
+        }
         $('#xAdd').addEventListener('click', () => {
             const id = 'XB' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
             const box = { kind: 'box', made: Date.now(), rows: [] };
@@ -5695,7 +5711,11 @@
             if (!act) return;
             if (act === 'copy') {
                 const rows = readXRows();
-                copyText(['Number\tName\tConcentration', ...rows.map(r => [r.n, r.name, r.conc].join('\t'))].join('\n'))
+                const head = ['Number', 'Name', 'Concentration'];
+                const cell = 'border:1px solid #7f7f7f;padding:4px 8px;font-family:Calibri,Arial,sans-serif;font-size:11pt';
+                // a real HTML table, so OneNote, Word and email paste it as a table; plain text stays tab-separated for Excel
+                const html = `<table style="border-collapse:collapse" border="1" cellspacing="0" cellpadding="4"><tr>${head.map(h => `<th style="${cell};background:#e7f0f3;text-align:left">${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${[r.n, r.name, r.conc].map(v => `<td style="${cell}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+                copyTable([head.join('\t'), ...rows.map(r => [r.n, r.name, r.conc].join('\t'))].join('\n'), html)
                     .then(() => toast(`Table copied · ${rows.length} row${rows.length === 1 ? '' : 's'}`));
             } else if (act === 'row-add') {
                 const tbody = xPane.querySelector('tbody');
